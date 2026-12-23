@@ -1,0 +1,368 @@
+# Library Box — per-domain query policy.
+# This file IS the profile table from ARCHITECTURE.md, as data. The worker reads
+# it to set each job's policy fields; the dispatcher reads it to cross-check the
+# egress barrier (H1) against what a job claims. Adding a domain is adding a row.
+#
+# A profile is (defaults <- domain.subintent overrides). Axes mirror the doc:
+#   lane, urgent, egress, grounding, error_severity, truncate, max_tokens,
+#   local_sufficiency, upgrade_eligible, refuse_to_compute, short_circuit,
+#   corpus, remote_model, urgent_escalation.
+
+version: 1
+
+# I14 — memory capacity is DETECTED, never assumed. These are the only RAM
+# numbers in the project: code and documentation refer to tiers, never to a
+# capacity. Boundaries are on ADJUSTED MemTotal (raw MemTotal minus reserved
+# CMA and any GPU split, and capped by a cgroup memory.max when one applies).
+hardware:
+  memory_tiers:
+    # min inclusive, max exclusive; max: null means "no upper bound".
+    tier-4g:
+      min_bytes: 0
+      max_bytes: 6442450944          # < 6 GiB
+    tier-8g:
+      min_bytes: 6442450944          # 6 GiB
+      max_bytes: 12884901888         # < 12 GiB
+    tier-16g:
+      min_bytes: 12884901888         # >= 12 GiB
+      max_bytes: null
+
+  # Every capacity-dependent decision in the system reads one of these.
+  # A `null` model_tag is deliberate: the operator must choose a real model for
+  # that tier rather than inherit a guess from another tier's measurements.
+  postures:
+    tier-4g:
+      embedder_resident: false       # load on demand, release after use
+      qdrant_on_disk: true           # vectors on disk, not mmapped into RAM
+      qdrant_quantization: int8
+      model_tag: null                # UNSET on purpose — choose and measure
+      num_ctx: 1024
+      ollama_keep_alive: "0"         # unload immediately after each response
+      max_loaded_models: 1
+      local_inference_supported: false
+    tier-8g:
+      embedder_resident: true
+      qdrant_on_disk: false
+      qdrant_quantization: int8
+      model_tag: "gemma4:e2b"        # measured on this tier; see hardware inventory
+      num_ctx: 1024
+      ollama_keep_alive: "5m"
+      max_loaded_models: 1
+      local_inference_supported: true
+    tier-16g:
+      embedder_resident: true
+      qdrant_on_disk: false
+      qdrant_quantization: int8
+      model_tag: null                # UNSET on purpose — choose and measure
+      num_ctx: 1024
+      ollama_keep_alive: "5m"
+      max_loaded_models: 2
+      local_inference_supported: true
+
+serving:
+  role: ap                 # ap | wired-ap | kiosk
+  kiosk_also_ap: false     # kiosk only; refused unless radio passes B2
+
+# Operator-supplied media library (M1–M5). Ships OFF, with EMPTY folders and
+# zero media files — the box never downloads, fetches, or bundles content (M2)
+# and never re-encodes it (M3). Media is strictly subordinate to answering (M1):
+# it never enters the generation queue, never touches Qdrant, and sits in a
+# lower traffic-priority class than the portal and the dispatcher.
+# Defaults for video/cap are inherited from `profile` (M5) — see
+# librarybox/media_config.py. Those per-profile numbers are PROVISIONAL and
+# awaiting human confirmation.
+media:
+  enabled: false                # ships off; folders are empty anyway
+  profile: household            # household | school | clinic | village
+  audio_enabled: true
+  video_enabled: false          # separate gate — different resource class
+  max_concurrent_video: 4
+  allow_download: true
+  library_path: /srv/media
+  stations:
+    - name: music
+      folder: audio/music
+      mode: shuffled            # shuffled | sequential
+    - name: stories
+      folder: audio/spoken
+      mode: sequential          # spoken word must not be shuffled
+
+# Hybrid is the v1 default. Remote sites are assumed to have solar/battery
+# (or equivalent) for BOTH the computer and the dish. Serving hardware is
+# not Pi-only — an old laptop or NUC is a first-class serving node; it may
+# have no local model at all (INFERENCE_ENDPOINT points elsewhere).
+# dish_backend must not assume Pi GPIO (see HANDOFF-ADDENDUM-UPLINK.md).
+# wake_timeout_s is a PLACEHOLDER until the Mini is measured (A6).
+uplink:
+  policy: hybrid                 # on_demand | windowed | hybrid
+  dish_backend: starlink_local   # starlink_local | network_relay | gpio_relay | none
+  windows:                       # local time; hybrid/windowed
+    - "07:00-07:15"
+    - "13:00-13:15"
+    - "19:00-19:15"
+  wake_timeout_s: 180            # placeholder — replace with measured value
+  cooldown_s: 120
+  queue_max_age_h: 24
+  battery_floor_pct: 20          # below this, dish stays OFF; local serving continues (A1)
+
+# Remote-model tiers. Domain remote_model in this file is the *standard* map.
+# An active tier remaps at send time (dispatcher), not in the worker.
+# Suggest: budget if the site is cash-constrained; frontier if a sponsor
+# is covering inference. Donated quotas are a separate workstream.
+tiers:
+  active: standard               # budget | standard | frontier
+  profiles:
+    budget:
+      default: "claude-haiku-4-5-20251001"
+      high_stakes: "claude-sonnet-5"
+    standard:
+      default: "claude-sonnet-5"
+      high_stakes: "claude-opus-4-8"
+    frontier:
+      default: "claude-opus-4-8"
+      high_stakes: "claude-opus-4-8"
+
+# --- Hard rules: documented here, enforced in code, non-overridable ----------
+hard_rules:
+  H1_protection_egress:
+    description: >
+      Queries whose content reveals a person is hiding, fleeing, undocumented,
+      or otherwise at risk are local_only and never egress — NOT overridable by
+      user consent, because the user may not grasp the risk and the physical box
+      may be seized.
+    enforced_by: [intake, worker, dispatcher]
+  H2_refuse_to_compute:
+    description: >
+      Safety-critical numbers (medical dosing, structural/electrical loads,
+      agrochemical concentrations) must not be emitted by the local small model.
+      Return reference material; the exact figure is produced only by a capable
+      tier when reachable.
+    enforced_by: [worker]
+
+# --- Deterministic pre-LLM classifiers (safety property: no model decides these)
+classifiers:
+  protection_markers:        # match => clamp egress to local_only, no upgrade
+    - "hiding"
+    - "fleeing"
+    - "undocumented"
+    - "persecut"             # persecuted / persecution
+    - "trafficked"
+    - "asylum"
+    - "deserter"
+    - "in danger from"
+  life_safety_markers:       # match => short-circuit to instant local first aid
+    - "not breathing"
+    - "unconscious"
+    - "severe bleeding"
+    - "choking"
+    - "drowning"
+    - "won't wake"
+    - "cardiac arrest"
+  # I11: match on a medical.* job => dosing path (reference-only, no compute,
+  # no escalation). Deterministic and tuned to OVER-catch: over-refusing a
+  # dosing question is safe; under-refusing emits a dose to a layperson.
+  # Substring markers checked against the lowercased intake blob.
+  dosing_markers:
+    - "dose"                 # dose / dosage / dosing / overdose
+    - "dosis"                # es
+    - " mg"
+    - "mg "
+    - "mg/"
+    - " mcg"
+    - "µg"
+    - " ug "
+    - " ml"
+    - "ml "
+    - " cc "
+    - " iu"
+    - "how much"
+    # "how many" is deliberately NOT standalone ("how many days of fever" is
+    # triage, not dosing); "how many tablets/pills/…" is caught by the
+    # form-word markers below.
+    - "tablet"
+    - "pill"
+    - "capsule"
+    - "spoonful"
+    - "teaspoon"
+    - "tablespoon"
+    - "drops"
+    - "per kg"
+    - "milligram"
+    - "millilitre"
+    - "milliliter"
+  # I11: a name from this list adjacent to a number also triggers the dosing
+  # path ("paracetamol 500" / "500 of amoxicillin"). Extend per site formulary.
+  dosing_drug_names:
+    - "paracetamol"
+    - "acetaminophen"
+    - "ibuprofen"
+    - "aspirin"
+    - "amoxicillin"
+    - "metronidazole"
+    - "cotrimoxazole"
+    - "chloroquine"
+    - "artemether"
+    - "lumefantrine"
+    - "zinc"
+    - "ors"
+    - "oral rehydration"
+    - "albendazole"
+    - "mebendazole"
+    - "vitamin a"
+    - "iron"
+    - "penicillin"
+    - "doxycycline"
+    - "azithromycin"
+
+# --- Defaults applied to every profile before its overrides ------------------
+defaults:
+  lane: batch                 # sync | batch
+  urgent: false
+  egress: open                # local_only | consented | open
+  grounding: grounded_preferred   # ground_or_refuse | grounded_preferred | parametric_ok
+  error_severity: low         # low | moderate | high | catastrophic
+  truncate: true              # false => max_tokens unset (no truncation)
+  max_tokens: 1024            # honored only when truncate: true
+  local_sufficiency: sufficient   # preliminary_only | sufficient | escalate
+  upgrade_eligible: false
+  refuse_to_compute: false    # H2
+  short_circuit: null         # e.g. "first_aid"
+  corpus: [simple_wikipedia]  # domain tags for the Qdrant filter
+  remote_model: "claude-sonnet-5"
+  urgent_escalation: false    # hybrid: may wake the dish outside a window
+  # I12: citation policy. null derives from grounding — ground_or_refuse =>
+  # "required" (cite on-box sources or refuse), else "labeled" (an answer with
+  # no retrieved source is delivered but explicitly labeled "not from a source
+  # on this device").
+  citation: null              # required | labeled | null (derive)
+  # I12(d): per-sentence support check against the cited chunk (e5 similarity).
+  verify_support: false
+
+# --- Domains -----------------------------------------------------------------
+domains:
+
+  medical:
+    triage:
+      lane: sync
+      urgent: true
+      egress: consented
+      grounding: ground_or_refuse
+      error_severity: catastrophic
+      verify_support: true
+      truncate: false
+      local_sufficiency: preliminary_only
+      upgrade_eligible: true
+      urgent_escalation: true
+      corpus: [hesperian, wikimed]
+      remote_model: "claude-opus-4-8"
+    routine:
+      egress: consented
+      grounding: ground_or_refuse
+      error_severity: high
+      verify_support: true
+      truncate: false
+      local_sufficiency: preliminary_only
+      upgrade_eligible: true
+      corpus: [hesperian, wikimed]
+      remote_model: "claude-opus-4-8"
+
+  disaster:
+    acute_life_safety:
+      lane: sync
+      urgent: true
+      egress: open              # generic procedure is not sensitive...
+      grounding: ground_or_refuse
+      error_severity: catastrophic
+      verify_support: true
+      truncate: false
+      local_sufficiency: sufficient   # deliver instant; local IS the answer
+      short_circuit: first_aid
+      urgent_escalation: true
+      corpus: [first_aid, hesperian]
+    coordination:               # water, shelter, signaling, nearest clinic
+      egress: consented
+      grounding: grounded_preferred
+      error_severity: high
+      truncate: false
+      local_sufficiency: preliminary_only
+      upgrade_eligible: true
+      corpus: [disaster_response, first_aid]
+    protection:                 # fleeing, hiding, undocumented — H1
+      lane: sync
+      urgent: true
+      egress: local_only
+      grounding: grounded_preferred
+      error_severity: catastrophic
+      verify_support: true
+      truncate: false
+      local_sufficiency: sufficient
+      upgrade_eligible: false
+      corpus: [rights, legal_aid]
+
+  wash:                         # water/sanitation/hygiene
+    general:
+      egress: consented
+      grounding: ground_or_refuse
+      error_severity: high      # waterborne outbreaks
+      verify_support: true
+      truncate: false
+      local_sufficiency: preliminary_only
+      upgrade_eligible: true
+      corpus: [wash, hesperian]
+      remote_model: "claude-opus-4-8"
+
+  agricultural:
+    general:
+      egress: open
+      grounding: grounded_preferred
+      error_severity: moderate
+      truncate: false
+      corpus: [agriculture]
+    dosing:                     # pesticide/herbicide/vet-drug concentrations — H2
+      egress: open
+      grounding: ground_or_refuse
+      error_severity: high
+      truncate: false
+      refuse_to_compute: true
+      upgrade_eligible: true
+      local_sufficiency: escalate
+      corpus: [agriculture]
+      remote_model: "claude-opus-4-8"
+
+  engineering:
+    safety_critical:            # structural loads, electrical, generators — H2
+      egress: open
+      grounding: ground_or_refuse
+      error_severity: catastrophic
+      truncate: false
+      refuse_to_compute: true
+      upgrade_eligible: true
+      local_sufficiency: escalate
+      corpus: [engineering]
+      remote_model: "claude-opus-4-8"
+    repair:                     # pumps, roofs, solar upkeep
+      egress: open
+      grounding: grounded_preferred
+      error_severity: moderate
+      truncate: false
+      corpus: [engineering]
+
+  legal:
+    rights:                     # documentation, aid navigation, status
+      egress: local_only        # conservative default; relax to consented only
+      grounding: grounded_preferred   #   with deliberate site configuration
+      error_severity: high
+      truncate: false
+      local_sufficiency: sufficient
+      upgrade_eligible: false
+      corpus: [rights, legal_aid]
+
+  general:
+    info:                       # the Simple-English-Wikipedia lane
+      egress: open
+      grounding: parametric_ok
+      error_severity: low
+      truncate: true
+      max_tokens: 1024
+      corpus: [simple_wikipedia]
+      remote_model: "claude-haiku-4-5-20251001"

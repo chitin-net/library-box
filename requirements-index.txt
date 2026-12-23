@@ -1,0 +1,5 @@
+# Extra deps for building a REAL index on a capable machine (M2, x86 box, fat laptop).
+# The serving node does not install these. Payload is copied, not rebuilt, on the box.
+-r requirements.txt
+sentence-transformers>=3.0.0
+libzim>=3.0.0  # PyPI project name is `libzim` (imports as libzim.reader/libzim.writer)

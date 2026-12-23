@@ -1,0 +1,71 @@
+=== uptime ===
+ 02:23:48 up 0 min,  1 user,  load average: 0.19, 0.05, 0.02
+=== param took effect in the RUNNING kernel? ===
+nvme_core.default_ps_max_latency_us=20000
+=== module param as the driver sees it ===
+20000
+=== APST feature state NOW ===
+sudo: a password is required
+=== persistent journal survived the reboot? ===
+-- boots recorded:
+sudo: a password is required
+=== any nvme/ext4 errors this boot? ===
+=== filesystem still healthy ===
+0
+/dev/nvme0n1p2 ext4 rw,noatime
+=== APST feature state NOW (expect PS4 entries gone) ===
+get-feature:0x0c (Autonomous Power State Transition), Current value:0x00000001
+	Autonomous Power State Transition Enable (APSTE): Enabled
+	Auto PST Entries	.................
+	Entry[ 0]
+	.................
+	Idle Time Prior to Transition (ITPT): 100 ms
+	Idle Transition Power State   (ITPS): 3
+	.................
+	Entry[ 1]
+	.................
+	Idle Time Prior to Transition (ITPT): 100 ms
+	Idle Transition Power State   (ITPS): 3
+	.................
+	Entry[ 2]
+	.................
+	Idle Time Prior to Transition (ITPT): 100 ms
+	Idle Transition Power State   (ITPS): 3
+	.................
+	Entry[ 3]
+	.................
+	Idle Time Prior to Transition (ITPT): 0 ms
+	Idle Transition Power State   (ITPS): 0
+
+=== persistent journal after reboot ===
+File path: /var/log/journal/00000000000000000000000000000000/system.journal
+File path: /var/log/journal/00000000000000000000000000000000/user-1000.journal
+-- boots recorded (should now be >1):
+IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY
+ -1 664d3052c58743e39215867af24d33db Sat 2026-08-22 02:00:21 BST Sat 2026-08-22 02:23:14 BST
+  0 009eae8c92314425a0bda51182ff9b3e Sat 2026-08-22 02:23:27 BST Sat 2026-08-22 02:24:01 BST
+
+=== nvme/ext4 messages this boot ===
+[    0.000000] Kernel command line: reboot=w coherent_pool=1M 8250.nr_uarts=1 pci=pcie_bus_safe cgroup_disable=memory numa_policy=interleave nvme.max_host_mem_size_mb=32  numa=fake=8 system_heap.max_order=0 iommu_dma_numa_policy=interleave smsc95xx.macaddr=02:00:00:00:00:01 vc_mem.mem_base=0x3fc00000 vc_mem.mem_size=0x40000000  console=ttyAMA10,115200 console=tty1 root=PARTUUID=00000000-02 rootfstype=ext4 fsck.repair=yes rootwait cfg80211.ieee80211_regdom=US nvme_core.default_ps_max_latency_us=20000
+[    0.596788] pcieport 0001:00:00.0: AER: enabled with IRQ 38
+[    0.597418] nvme nvme0: pci function 0001:01:00.0
+[    0.598039] nvme 0001:01:00.0: enabling device (0000 -> 0002)
+[    0.608661] nvme nvme0: allocated 16 MiB host memory buffer (1 segment).
+[    0.644431] nvme nvme0: 4/0/0 default/read/poll queues
+[    0.651625] nvme nvme0: Ignoring bogus Namespace Identifiers
+[    0.652686]  nvme0n1: p1 p2
+[    0.732009] pcieport 0002:00:00.0: AER: enabled with IRQ 44
+[    1.637556] EXT4-fs (nvme0n1p2): orphan cleanup on readonly fs
+[    1.638149] EXT4-fs (nvme0n1p2): mounted filesystem 15f4c6be-1102-4331-9904-f78e78afd1fd ro with ordered data mode. Quota mode: none.
+[    2.011635] systemd[1]: Watchdog running with a hardware timeout of 1min.
+[    2.427914] systemd[1]: Starting modprobe@nvme_fabrics.service - Load Kernel Module nvme_fabrics...
+[    2.528376] EXT4-fs (nvme0n1p2): re-mounted 15f4c6be-1102-4331-9904-f78e78afd1fd r/w.
+[    2.543179] systemd[1]: modprobe@nvme_fabrics.service: Deactivated successfully.
+
+=== SMART re-read (power_cycles should have incremented) ===
+critical_warning			: 0
+temperature				: 40 °C (313 K)
+power_cycles				: 16
+unsafe_shutdowns			: 10
+media_errors				: 0
+num_err_log_entries			: 0

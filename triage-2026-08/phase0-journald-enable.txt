@@ -1,0 +1,18 @@
+=== drop-ins that might override Storage ===
+ls: cannot access '/etc/systemd/journald.conf.d/': No such file or directory
+=== can we sudo without a tty? ===
+  sudo -n OK
+=== BEFORE ===
+File path: /run/log/journal/00000000000000000000000000000000/system.journal
+=== AFTER ===
+File path: /run/log/journal/00000000000000000000000000000000/system.journal
+-- /var/log/journal now:
+total 8
+drwxr-sr-x+ 2 root systemd-journal 4096 Jun 18 01:19 .
+drwxr-xr-x  7 root root            4096 Aug 16 00:54 ..
+-- list-boots:
+IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY
+  0 664d3052c58743e39215867af24d33db Sat 2026-08-22 02:00:21 BST Sat 2026-08-22 02:14:37 BST
+-- drop-in written:
+[Journal]
+Storage=persistent

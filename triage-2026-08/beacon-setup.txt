@@ -1,0 +1,11 @@
+Created symlink '/etc/systemd/system/multi-user.target.wants/kmsg-beacon.service' → '/etc/systemd/system/kmsg-beacon.service'.
+=== unit state ===
+active
+enabled
+=== beacon visible in kernel ring? ===
+[  214.172513] BEACON 1787382018 seq=
+=== confirm it is fork-free: process tree ===
+   Main PID: 1167 (bash)
+      Tasks: 1 (limit: 9621)
+     CGroup: /system.slice/kmsg-beacon.service
+             └─1167 /bin/bash -c "exec 4>/dev/kmsg; exec 3<> <(:); while :; do printf \"BEACON %(%s)T seq=\$n\\n\" -1 >&4; n=\$((n+1)); read -t 30 -u 3; done"

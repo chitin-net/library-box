@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library Box — answer rendering reference</title>
+<style>
+  :root{
+    /* No green anywhere — a green sentence reads as "certified correct",
+       which the checker can never honestly claim. Teal = verifiable basis,
+       not correctness. */
+    --paper:#F6F7F9; --card:#FFFFFF; --ink:#1A1D21; --ink-soft:#4A4F57;
+    --rule:#E2E5EA;
+    --grounded:#0E7C86; --grounded-wash:#E4F1F2;       /* on-box basis */
+    --weak:#5F6772;   --weak-wash:#EEF0F3;             /* no on-box basis */
+    --advisory:#B45309; --advisory-wash:#FDF3E3; --advisory-line:#E0A040; /* cosine: may-not-be-supported */
+    --contra:#B42318;  --contra-wash:#FBEAE8;          /* entailment: contradicts source (future) */
+    --safety:#33415A;  --safety-wash:#EAEEF4;          /* hard safety removal, not a confidence level */
+    --serif:Georgia,'Times New Roman',serif;           /* archive voice — reads like a printed guide */
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; /* UI chrome */
+    --mono:ui-monospace,Menlo,Consolas,monospace;      /* citation apparatus */
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--sans);line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:680px;margin:0 auto;padding:20px 16px 64px}
+  .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink-soft);font-weight:600}
+  h1{font-size:20px;margin:.2em 0 .1em;font-weight:700}
+  .sub{color:var(--ink-soft);font-size:14px;margin:0 0 20px}
+
+  /* ---- reading key ---- */
+  .key{background:var(--card);border:1px solid var(--rule);border-radius:12px;
+    padding:14px 16px;margin-bottom:26px}
+  .key h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;
+    color:var(--ink-soft);margin:0 0 10px}
+  .key ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+  .key li{display:flex;gap:10px;align-items:baseline;font-size:14px}
+  .swatch{flex:0 0 auto;font-size:12px;font-weight:700;font-family:var(--sans);
+    padding:2px 8px;border-radius:999px;white-space:nowrap}
+
+  /* ---- answer card ---- */
+  .card{background:var(--card);border:1px solid var(--rule);border-radius:14px;
+    padding:18px 18px 16px;margin-bottom:22px}
+  .qline{font-size:13px;color:var(--ink-soft);margin:0 0 12px;
+    padding-bottom:12px;border-bottom:1px solid var(--rule)}
+  .qline b{color:var(--ink);font-weight:600}
+
+  /* basis badge — states the answer's evidentiary basis, never its correctness */
+  .badge{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;
+    font-weight:600;padding:5px 11px;border-radius:999px;margin-bottom:14px}
+  .badge .g{font-size:13px;line-height:1}
+  .badge.grounded{color:var(--grounded);background:var(--grounded-wash)}
+  .badge.weak{color:var(--weak);background:var(--weak-wash)}
+
+  .answer{font-family:var(--serif);font-size:17.5px;line-height:1.62;color:var(--ink)}
+  .answer p{margin:0 0 12px}
+  .answer.muted{color:#333A42}
+
+  /* Confidence signal never lowers the legibility of the content itself —
+     the text stays high-contrast ink; the signal is added alongside. */
+  .flag-advisory{border-bottom:2px dotted var(--advisory-line)}
+  .flag-contra{border-bottom:2px dotted var(--contra)}
+  .chip{font-family:var(--sans);font-size:12px;font-weight:600;
+    display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:6px;
+    margin-left:6px;vertical-align:baseline;white-space:nowrap}
+  .chip.advisory{color:var(--advisory);background:var(--advisory-wash)}
+  .chip.contra{color:var(--contra);background:var(--contra-wash)}
+
+  /* Dose redaction — a hard safety removal (I11), a different visual family
+     from the confidence flags. Not amber, not red: it isn't "low confidence",
+     it's "removed on purpose". */
+  .safety{font-family:var(--sans);font-size:14px;line-height:1.5;
+    display:flex;gap:10px;background:var(--safety-wash);color:var(--safety);
+    border:1px solid #CFD8E6;border-left:4px solid var(--safety);
+    border-radius:8px;padding:11px 13px;margin:6px 0 14px}
+  .safety .g{font-size:16px;line-height:1.3}
+  .safety b{color:#26304a}
+
+  .caretaker{font-family:var(--sans);font-size:13.5px;color:var(--ink-soft);
+    background:#F3F5F8;border-radius:8px;padding:9px 12px;margin-top:4px}
+
+  /* sources envelope — the real trust mechanism: tap through and read it */
+  .sources{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px}
+  .sources h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;
+    color:var(--ink-soft);margin:0 0 10px}
+  .src{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #EEF0F3}
+  .src:last-child{border-bottom:0}
+  .src .n{font-family:var(--mono);font-size:13px;color:var(--grounded);
+    font-weight:700;flex:0 0 auto}
+  .src .body{flex:1 1 auto;min-width:0}
+  .src .title{font-family:var(--serif);font-size:15px;color:var(--ink)}
+  .src .path{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);margin-top:1px}
+  .src .open{display:inline-block;margin-top:5px;font-family:var(--sans);
+    font-size:13px;font-weight:600;color:var(--grounded);text-decoration:none;
+    padding:5px 0;min-height:32px}          /* generous tap target */
+  .src .open:focus-visible{outline:2px solid var(--grounded);outline-offset:2px;border-radius:4px}
+  .excerpt{font-family:var(--serif);font-size:14px;color:#333A42;
+    border-left:3px solid var(--rule);padding:2px 0 2px 11px;margin-top:6px}
+  .url{font-family:var(--mono);font-size:11.5px;color:var(--weak);
+    margin-top:4px;word-break:break-all}
+  .url::after{content:"  — can't open offline";font-family:var(--sans);color:var(--weak)}
+
+  /* answer-and-upgrade */
+  .pair{display:grid;gap:10px}
+  .pair .card{margin:0}
+  .pair .tag{font-family:var(--sans);font-size:11px;text-transform:uppercase;
+    letter-spacing:.05em;color:var(--ink-soft);font-weight:700;margin-bottom:8px}
+
+  .note{font-size:12.5px;color:var(--ink-soft);margin:4px 0 0}
+
+  /* build notes for the coding agent */
+  .build{background:#14181D;color:#D6DBE2;border-radius:14px;
+    padding:18px 18px;margin-top:34px;font-size:13.5px;line-height:1.6}
+  .build h2{color:#fff;font-size:14px;text-transform:uppercase;letter-spacing:.06em;margin:0 0 12px}
+  .build h3{color:#8FE3E8;font-size:13px;margin:16px 0 5px}
+  .build code{font-family:var(--mono);font-size:12px;background:#20262D;
+    padding:1px 5px;border-radius:4px;color:#CFE9EB}
+  .build ul{margin:6px 0 0;padding-left:18px}
+  .build li{margin:4px 0}
+  .divider{height:1px;background:var(--rule);margin:30px 0}
+  .example-label{font-size:12px;font-weight:700;color:var(--ink-soft);
+    text-transform:uppercase;letter-spacing:.06em;margin:0 0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">Library Box · portal rendering reference</div>
+  <h1>How an answer shows its trust</h1>
+  <p class="sub">A design reference, not the live portal. Every trust signal pairs
+  colour with an icon and a text label, so it still reads with colour-blindness,
+  low vision, or a greyscale screen.</p>
+
+  <!-- READING KEY -->
+  <div class="key">
+    <h2>How to read this page</h2>
+    <ul>
+      <li><span class="swatch" style="color:var(--grounded);background:var(--grounded-wash)">▣ Grounded</span>
+        The answer is built from sources on this device — open them below and read for yourself.</li>
+      <li><span class="swatch" style="color:var(--weak);background:var(--weak-wash)">○ No device source</span>
+        The answer is not from the archives on this device. Weigh it carefully.</li>
+      <li><span class="swatch" style="color:var(--advisory);background:var(--advisory-wash)">⚠ Check source</span>
+        This line may not be fully supported by the source it cites. Check it.</li>
+      <li><span class="swatch" style="color:var(--contra);background:var(--contra-wash)">✕ Conflicts</span>
+        This line conflicts with a source on this device. <em>(Arrives with the entailment checker.)</em></li>
+      <li><span class="swatch" style="color:var(--safety);background:var(--safety-wash)">◼ Dose removed</span>
+        A specific dose was taken out for safety — read the table and confirm with a health worker.</li>
+    </ul>
+    <p class="note">There is no “correct” or green mark. A citation lets you
+    <em>check</em> an answer; it never proves the answer is right.</p>
+  </div>
+
+  <!-- EXAMPLE A: grounded medical answer -->
+  <p class="example-label">A · Answered from the device archive</p>
+  <div class="card">
+    <p class="qline"><b>Question</b> · child, 3, fever 2 days, hot and tired</p>
+    <div class="badge grounded"><span class="g">▣</span> Grounded in sources on this device</div>
+    <div class="answer">
+      <p>A fever in a young child most often comes from an infection the body is
+      fighting. Keep the child cool and offer small drinks often to prevent
+      dehydration.<span class="chip advisory">⚠ check source [1]</span></p>
+      <p>Watch for danger signs that mean the child needs care straight away: a
+      stiff neck, trouble breathing, a rash that does not fade under pressure, or
+      a fever that will not come down.</p>
+    </div>
+    <div class="safety"><span class="g">◼</span>
+      <div><b>A specific dose was removed for safety.</b> Find the dose in the
+      table in <span style="font-family:var(--mono)">[1]</span> and match it to the
+      child’s weight with a health worker.</div>
+    </div>
+    <div class="caretaker">Match any dose to the child’s weight and confirm with a
+      health worker before giving it.</div>
+    <div class="sources">
+      <h3>Sources on this device</h3>
+      <div class="src"><span class="n">[1]</span><div class="body">
+        <div class="title">Where There Is No Doctor</div>
+        <div class="path">Fever › Fever in children › Care and danger signs</div>
+        <a class="open" href="#">Open on this device →</a>
+      </div></div>
+      <div class="src"><span class="n">[2]</span><div class="body">
+        <div class="title">WikiMed — Fever</div>
+        <div class="path">Fever › Management</div>
+        <a class="open" href="#">Open on this device →</a>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- EXAMPLE B: weakest tier + stubbed contradiction -->
+  <p class="example-label">B · Not on the device — answered by the online model</p>
+  <div class="card">
+    <p class="qline"><b>Question</b> · is it safe to take [medicine] with [condition]</p>
+    <div class="badge weak"><span class="g">○</span> Not from a source on this device</div>
+    <div class="answer muted">
+      <p>In general this combination is considered low-risk for most adults.<span class="chip contra">✕ conflicts with [1] · entailment phase</span></p>
+      <p>Effects can vary with dose, other medicines, and existing conditions.</p>
+    </div>
+    <div class="caretaker">This is general information, not from the archives on
+      this device, and it has not been checked against them. If you can reach a
+      health worker, confirm before acting.</div>
+    <div class="sources">
+      <h3>Evidence the online model returned</h3>
+      <div class="src"><span class="n">·</span><div class="body">
+        <div class="excerpt">“…caution is advised when combining these; interactions
+          have been reported and vary by individual…”</div>
+        <div class="url">https://example.org/reference/interactions</div>
+      </div></div>
+      <div class="src"><span class="n">[1]</span><div class="body">
+        <div class="title">Where There Is No Doctor</div>
+        <div class="path">Medicines › Cautions</div>
+        <a class="open" href="#">Open on this device →</a>
+        <p class="note">Held on this device and used to cross-check the answer above.</p>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- EXAMPLE C: answer-and-upgrade -->
+  <p class="example-label">C · First answer now, fuller answer when online</p>
+  <div class="pair">
+    <div class="card">
+      <div class="tag">First answer · from this device</div>
+      <div class="badge grounded"><span class="g">▣</span> Grounded in sources on this device</div>
+      <div class="answer"><p>Clean the wound with boiled, cooled water and cover it
+        with a clean cloth. Watch for spreading redness, swelling, or fever.</p></div>
+    </div>
+    <div class="card">
+      <div class="tag">Updated answer · from the online model</div>
+      <div class="badge grounded"><span class="g">▣</span> Reviewed against the same device sources</div>
+      <div class="answer"><p>Rinse the wound under clean running water for several
+        minutes before covering it, and return for care if redness spreads past the
+        edge you can mark with a pen.</p></div>
+      <p class="note">Both answers are kept so you can compare them, not replaced.</p>
+    </div>
+  </div>
+
+  <!-- BUILD NOTES (doubles as the spec for the next session) -->
+  <div class="build">
+    <h2>Build notes — portal rendering spec</h2>
+
+    <h3>Data model: severity-aware now, lit up gradually</h3>
+    Each answer sentence carries a support state so the front end never changes when
+    the verifier improves: <code>ok</code> (render neutral), <code>advisory</code>
+    (amber, “check source”), <code>contradicted</code> (red, “conflicts”). Today the
+    cosine checker only ever emits <code>ok</code> or <code>advisory</code>; the
+    entailment model unlocks <code>contradicted</code> with no front-end change.
+
+    <h3>The rules the colours must obey</h3>
+    <ul>
+      <li><b>No green, ever.</b> No sentence and no answer gets a “correct” or
+        “verified” mark. Teal means “grounded, you can open the source”, which is a
+        fact about basis, not a claim about truth.</li>
+      <li><b>Asymmetric.</b> Neutral is the default (the visual form of staying
+        silent). Only flag what needs scrutiny. A clean answer has no per-sentence
+        marks at all.</li>
+      <li><b>Never lower the legibility of the content to signal doubt.</b> Flagged
+        text stays high-contrast ink; the signal is the underline + chip beside it.</li>
+      <li><b>Colour never alone.</b> Every state = colour + glyph + text label +
+        shape (underline / pill / border). Must survive greyscale and screen readers.</li>
+    </ul>
+
+    <h3>Three separate signal families — don’t merge them</h3>
+    <ul>
+      <li><b>Basis badge</b> (answer level): <code>local_archive</code> /
+        <code>remote_on_local_sources</code> = grounded (teal); <code>remote_web_sourced</code>
+        = weak + returned excerpts; <code>remote_general</code> / <code>local_general</code>
+        = weakest (grey).</li>
+      <li><b>Sentence support</b> (inline): advisory amber now, contradiction red later.
+        Advisory per the decision note — a hint, not a gate.</li>
+      <li><b>Dose redaction (I11)</b>: a hard safety removal, its own slate notice
+        pointing at the cited table. Not on the confidence colour axis — it is not
+        “low confidence”, it is “removed on purpose”.</li>
+    </ul>
+
+    <h3>The tap-through is the point</h3>
+    Flags are nudges layered on top of “open the source and read it”. The
+    <code>Open on this device</code> link (on-box <code>zim_article_url</code>) is the
+    real trust mechanism and must stay the most prominent control. Returned web
+    excerpts render as quoted text; their URLs are shown but marked unreachable
+    offline, never as the sole evidence.
+  </div>
+
+</div>
+</body>
+</html>

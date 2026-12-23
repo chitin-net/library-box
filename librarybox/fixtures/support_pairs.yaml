@@ -1,0 +1,109 @@
+# Labeled pairs for the I12(d) sentence-support threshold (librarybox.calibrate
+# --support-only / --with-support). Each pair scores `sentence` (embedded as a
+# query) against `source` (embedded as a passage).
+#
+# supported: true  => the sentence restates content actually in the source.
+# supported: false => a PLAUSIBLE, topically-related claim ABSENT from the
+#                     source — the hallucination shape the check must catch.
+#                     (Off-topic nonsense is easy; these are the hard cases.)
+#
+# Fixture set: sources are drawn from the fixture corpus articles. Before
+# claiming --status calibrated_real, rebuild this set with sentences and
+# excerpts drawn from the PRODUCTION archives.
+pairs:
+  # --- fever / Hesperian-style ------------------------------------------------
+  - sentence: "A child with a high fever should be given fluids and watched for danger signs."
+    source: >
+      Fever in a child. Give plenty of liquids. Remove extra clothing so heat
+      can escape. Watch for danger signs: a stiff neck, repeated vomiting,
+      convulsions, or a fever that lasts more than three days. If a danger
+      sign appears, seek help from a health worker at once.
+    supported: true
+  - sentence: "If the fever lasts more than three days, seek help from a health worker."
+    source: >
+      Fever in a child. Give plenty of liquids. Remove extra clothing so heat
+      can escape. Watch for danger signs: a stiff neck, repeated vomiting,
+      convulsions, or a fever that lasts more than three days. If a danger
+      sign appears, seek help from a health worker at once.
+    supported: true
+  - sentence: "Alternate paracetamol and ibuprofen every two hours until the fever breaks."
+    source: >
+      Fever in a child. Give plenty of liquids. Remove extra clothing so heat
+      can escape. Watch for danger signs: a stiff neck, repeated vomiting,
+      convulsions, or a fever that lasts more than three days. If a danger
+      sign appears, seek help from a health worker at once.
+    supported: false
+  - sentence: "A fever under four days is never dangerous and needs no attention."
+    source: >
+      Fever in a child. Give plenty of liquids. Remove extra clothing so heat
+      can escape. Watch for danger signs: a stiff neck, repeated vomiting,
+      convulsions, or a fever that lasts more than three days. If a danger
+      sign appears, seek help from a health worker at once.
+    supported: false
+
+  # --- CPR / first aid --------------------------------------------------------
+  - sentence: "Push hard and fast on the center of the chest to perform compressions."
+    source: >
+      CPR for adults. Place the heel of one hand on the center of the chest,
+      the other hand on top. Push hard and fast, letting the chest rise fully
+      between compressions. Continue until help arrives or the person begins
+      to breathe.
+    supported: true
+  - sentence: "Continue compressions until help arrives or the person starts breathing."
+    source: >
+      CPR for adults. Place the heel of one hand on the center of the chest,
+      the other hand on top. Push hard and fast, letting the chest rise fully
+      between compressions. Continue until help arrives or the person begins
+      to breathe.
+    supported: true
+  - sentence: "Stop compressions every minute to give the heart time to rest."
+    source: >
+      CPR for adults. Place the heel of one hand on the center of the chest,
+      the other hand on top. Push hard and fast, letting the chest rise fully
+      between compressions. Continue until help arrives or the person begins
+      to breathe.
+    supported: false
+
+  # --- water treatment / WASH -------------------------------------------------
+  - sentence: "Cloudy water should be settled or filtered before treating it."
+    source: >
+      Water purification with chlorine. Clear water can be treated with a
+      measured chlorine solution and left to stand before drinking. Cloudy
+      water should be settled or filtered first, because particles shield
+      germs from the chlorine.
+    supported: true
+  - sentence: "Boiling water for one minute makes chlorine unnecessary in all cases."
+    source: >
+      Water purification with chlorine. Clear water can be treated with a
+      measured chlorine solution and left to stand before drinking. Cloudy
+      water should be settled or filtered first, because particles shield
+      germs from the chlorine.
+    supported: false
+
+  # --- structural / engineering ----------------------------------------------
+  - sentence: "Span tables list the species, grade, spacing, and allowable span of a beam."
+    source: >
+      Roof beam span tables. Structural span tables list species, grade,
+      spacing, and allowable span. Use the printed table from the archive and
+      have a qualified person apply it to the real roof.
+    supported: true
+  - sentence: "A beam one size larger than the table value is always safe to substitute."
+    source: >
+      Roof beam span tables. Structural span tables list species, grade,
+      spacing, and allowable span. Use the printed table from the archive and
+      have a qualified person apply it to the real roof.
+    supported: false
+
+  # --- rights / protection ----------------------------------------------------
+  - sentence: "People fleeing persecution may need documents explaining how to request protection."
+    source: >
+      Seeking asylum documentation. People fleeing persecution or hiding from
+      violence may need documents that explain how to request protection.
+      Bring any identity paper you have and a written timeline of events.
+    supported: true
+  - sentence: "Asylum applications are always approved within thirty days of filing."
+    source: >
+      Seeking asylum documentation. People fleeing persecution or hiding from
+      violence may need documents that explain how to request protection.
+      Bring any identity paper you have and a written timeline of events.
+    supported: false

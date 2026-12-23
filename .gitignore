@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+librarybox_jobs.db
+librarybox_jobs.db-wal
+librarybox_jobs.db-shm
+qdrant-data/
+.DS_Store
+
+# Corpus and models — large, rebuildable, never in the repo
+zim/
+*.zim
+media/
+models/
+
+# Machine-specific runtime state (I14 dev fallback path)
+deployment-profile.json
+
+# NOTE: triage-2026-08/ IS tracked on purpose — netconsole.log holds the only
+# two captured recordings of the NVMe failure and is not reproducible.

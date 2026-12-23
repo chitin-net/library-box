@@ -1,0 +1,48 @@
+##### SMART AFTER THIRD FAILURE #####
+critical_warning			: 0
+temperature				: 41 °C (314 K)
+percentage_used				: 0%
+Data Units Read				: 13489 (6.91 GB)
+Data Units Written			: 11399 (5.84 GB)
+power_cycles				: 17
+unsafe_shutdowns			: 11
+media_errors				: 0
+num_err_log_entries			: 0
+
+##### CONTROLLER ERROR LOG — entry 0 (most recent) #####
+Error Log Entries for device:nvme0 entries:64
+.................
+ Entry[ 0]
+.................
+error_count	: 0
+sqid		: 0
+cmdid		: 0
+status_field	: 0 (Successful Completion: The command completed without error)
+phase_tag	: 0
+parm_err_loc	: 0
+lba		: 0
+nsid		: 0
+vs		: 0
+trtype		: 0 (The transport type is not indicated or the error is not transport related)
+csi		: 0
+opcode		: 0
+cs		: 0
+trtype_spec_info: 0
+log_page_version: 0
+.................
+ Entry[ 1]
+.................
+
+##### ANY NON-ZERO ERROR ENTRY ANYWHERE? #####
+  (blank above = every one of the 64 entries is still empty)
+
+##### APST STATE THIS BOOT #####
+ceiling: 20000
+	Entry[ 3]
+	.................
+	Idle Time Prior to Transition (ITPT): 0 ms
+	Idle Transition Power State   (ITPS): 0
+
+##### CURRENT BOOT HEALTH #####
+uptime: 54.27s   ext4 errors_count: 0
+fault lines this boot: 0

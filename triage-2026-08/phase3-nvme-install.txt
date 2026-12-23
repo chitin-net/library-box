@@ -1,0 +1,11 @@
+=== apt update ===
+=== install nvme-cli ===
+nvmf-connect-nbft.service is a disabled or a static unit, not starting it.
+nvmf-connect.target is a disabled or a static unit, not starting it.
+Setting up fdisk (2.41.5-0+deb13u1) ...
+Processing triggers for man-db (2.13.1-1) ...
+Processing triggers for libc-bin (2.41-12+rpt1+deb13u3) ...
+=== verify ===
+/usr/sbin/nvme
+nvme version 2.13 (git 2.13)
+libnvme version 1.13 (git 1.13)

@@ -1,0 +1,19 @@
+=== backup ===
+-rwxr-xr-x 1 root root 132 Aug 16 00:54 /boot/firmware/cmdline.txt.bak-pre-apst
+=== build new line (strip any trailing newline, append param) ===
+=== VERIFY ===
+-- line count (must be 1):
+1
+-- byte count:
+174
+-- content:
+console=serial0,115200 console=tty1 root=PARTUUID=00000000-02 rootfstype=ext4 fsck.repair=yes rootwait cfg80211.ieee80211_regdom=US nvme_core.default_ps_max_latency_us=20000
+-- param present:
+nvme_core.default_ps_max_latency_us=20000
+-- root= still intact:
+root=PARTUUID=00000000-02
+-- no CR/tab/double-space anomalies:
+0000200   =   U   S       n   v   m   e   _   c   o   r   e   .   d   e
+0000220   f   a   u   l   t   _   p   s   _   m   a   x   _   l   a   t
+0000240   e   n   c   y   _   u   s   =   2   0   0   0   0  \n
+0000256

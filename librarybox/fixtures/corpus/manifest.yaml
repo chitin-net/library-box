@@ -1,0 +1,77 @@
+# Fixture corpus — one article per I1 domain tag. Replace with real ZIMs on the
+# build machine (`python -m librarybox.index --embedder e5`). The payload is
+# architecture-independent and copies onto a Pi or an old laptop unchanged.
+sources:
+  - domain: simple_wikipedia
+    source_zim: simple_wikipedia.zim
+    chunking: wiki
+    articles:
+      - path: simple_wikipedia.html
+        title: Solar panel
+        url: /kiwix/simple_wikipedia/A/Solar_panel
+  - domain: hesperian
+    source_zim: hesperian.zim
+    chunking: procedure
+    articles:
+      - path: hesperian.html
+        title: Fever in a child
+        url: /kiwix/hesperian/A/Fever_in_a_child
+      - path: hesperian_es.html
+        title: Fiebre en un niño
+        url: /kiwix/hesperian/A/Fiebre_en_un_nino
+  - domain: wikimed
+    source_zim: wikimed.zim
+    chunking: wiki
+    articles:
+      - path: wikimed.html
+        title: Bacterial infection
+        url: /kiwix/wikimed/A/Bacterial_infection
+  - domain: first_aid
+    source_zim: first_aid.zim
+    chunking: procedure
+    articles:
+      - path: first_aid.html
+        title: CPR for adults
+        url: /kiwix/first_aid/A/CPR_for_adults
+  - domain: wash
+    source_zim: wash.zim
+    chunking: procedure
+    articles:
+      - path: wash.html
+        title: Water purification with chlorine
+        url: /kiwix/wash/A/Water_purification
+  - domain: agriculture
+    source_zim: agriculture.zim
+    chunking: wiki
+    articles:
+      - path: agriculture.html
+        title: Maize leaf spots
+        url: /kiwix/agriculture/A/Maize_leaf_spots
+  - domain: engineering
+    source_zim: engineering.zim
+    chunking: procedure
+    articles:
+      - path: engineering.html
+        title: Roof beam span tables
+        url: /kiwix/engineering/A/Roof_beam_span_tables
+  - domain: rights
+    source_zim: rights.zim
+    chunking: wiki
+    articles:
+      - path: rights.html
+        title: Seeking asylum documentation
+        url: /kiwix/rights/A/Seeking_asylum
+  - domain: legal_aid
+    source_zim: legal_aid.zim
+    chunking: wiki
+    articles:
+      - path: legal_aid.html
+        title: Finding a legal aid clinic
+        url: /kiwix/legal_aid/A/Legal_aid_clinic
+  - domain: disaster_response
+    source_zim: disaster_response.zim
+    chunking: wiki
+    articles:
+      - path: disaster_response.html
+        title: Emergency shelter and signaling
+        url: /kiwix/disaster_response/A/Emergency_shelter

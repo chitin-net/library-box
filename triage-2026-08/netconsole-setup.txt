@@ -1,0 +1,10 @@
+=== load now ===
+  netconsole loaded
+  module present: 1
+=== make persistent across reboots ===
+options netconsole netconsole=6666@192.0.2.83/eth0,6666@192.0.2.216/02:00:00:00:00:02
+netconsole
+=== raise console loglevel so nothing is filtered out ===
+  printk now: 7	4	1	7
+=== TEST: inject a kernel message ===
+  injected

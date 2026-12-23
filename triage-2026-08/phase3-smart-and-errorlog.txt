@@ -1,0 +1,143 @@
+############ nvme list ############
+Node                  Generic               SN                   Model                                    Namespace  Usage                      Format           FW Rev  
+--------------------- --------------------- -------------------- ---------------------------------------- ---------- -------------------------- ---------------- --------
+/dev/nvme0n1          /dev/ng0n1            REDACTED-SERIAL    EDILOCA EN680E 512GB                     0x1        512.11  GB / 512.11  GB    512   B +  0 B   GTe03120
+
+############ id-ctrl (model/firmware/APST capability) ############
+vid       : 0x1e4b
+ssvid     : 0x1e4b
+sn        : REDACTED-SERIAL   
+mn        : EDILOCA EN680E 512GB                    
+fr        : GTe03120
+rab       : 0
+cntlid    : 0
+ver       : 0x10400
+oacs      : 0x17
+frmw      : 0x16
+npss      : 4
+apsta     : 0x1
+mntmt     : 353
+mnan      : 0
+mnsudmq   : 0
+
+############ SMART LOG ############
+Smart Log for NVME device:nvme0 namespace-id:ffffffff
+critical_warning			: 0
+temperature				: 39 °C (312 K)
+available_spare				: 100%
+available_spare_threshold		: 1%
+percentage_used				: 0%
+endurance group critical warning summary: 0
+Data Units Read				: 12748 (6.53 GB)
+Data Units Written			: 11027 (5.65 GB)
+host_read_commands			: 174209
+host_write_commands			: 25607
+controller_busy_time			: 0
+power_cycles				: 15
+power_on_hours				: 0
+unsafe_shutdowns			: 10
+media_errors				: 0
+num_err_log_entries			: 0
+Warning Temperature Time		: 0
+Critical Composite Temperature Time	: 0
+Temperature Sensor 1			: 39 °C (312 K)
+Temperature Sensor 2			: 40 °C (313 K)
+Thermal Management T1 Trans Count	: 0
+Thermal Management T2 Trans Count	: 0
+Thermal Management T1 Total Time	: 0
+Thermal Management T2 Total Time	: 0
+
+############ ERROR LOG (first 40 lines) ############
+Error Log Entries for device:nvme0 entries:64
+.................
+ Entry[ 0]
+.................
+error_count	: 0
+sqid		: 0
+cmdid		: 0
+status_field	: 0 (Successful Completion: The command completed without error)
+phase_tag	: 0
+parm_err_loc	: 0
+lba		: 0
+nsid		: 0
+vs		: 0
+trtype		: 0 (The transport type is not indicated or the error is not transport related)
+csi		: 0
+opcode		: 0
+cs		: 0
+trtype_spec_info: 0
+log_page_version: 0
+.................
+ Entry[ 1]
+.................
+error_count	: 0
+sqid		: 0
+cmdid		: 0
+status_field	: 0 (Successful Completion: The command completed without error)
+phase_tag	: 0
+parm_err_loc	: 0
+lba		: 0
+nsid		: 0
+vs		: 0
+trtype		: 0 (The transport type is not indicated or the error is not transport related)
+csi		: 0
+opcode		: 0
+cs		: 0
+trtype_spec_info: 0
+log_page_version: 0
+.................
+ Entry[ 2]
+.................
+
+############ POWER STATES (id-ctrl tail) ############
+ps      0 : mp:6.50W operational enlat:0 exlat:0 rrt:0 rrl:0
+            rwt:0 rwl:0 idle_power:- active_power:-
+            active_power_workload:-
+--
+ps      1 : mp:5.80W operational enlat:0 exlat:0 rrt:1 rrl:1
+            rwt:1 rwl:1 idle_power:- active_power:-
+            active_power_workload:-
+--
+ps      2 : mp:3.60W operational enlat:0 exlat:0 rrt:2 rrl:2
+            rwt:2 rwl:2 idle_power:- active_power:-
+            active_power_workload:-
+--
+ps      3 : mp:0.7460W non-operational enlat:5000 exlat:10000 rrt:3 rrl:3
+            rwt:3 rwl:3 idle_power:- active_power:-
+            active_power_workload:-
+--
+ps      4 : mp:0.7260W non-operational enlat:8000 exlat:45000 rrt:4 rrl:4
+            rwt:4 rwl:4 idle_power:- active_power:-
+            active_power_workload:-
+
+############ CURRENT APST FEATURE STATE ############
+get-feature:0x0c (Autonomous Power State Transition), Current value:0x00000001
+	Autonomous Power State Transition Enable (APSTE): Enabled
+	Auto PST Entries	.................
+	Entry[ 0]
+	.................
+	Idle Time Prior to Transition (ITPT): 100 ms
+	Idle Transition Power State   (ITPS): 3
+	.................
+	Entry[ 1]
+	.................
+	Idle Time Prior to Transition (ITPT): 100 ms
+	Idle Transition Power State   (ITPS): 3
+	.................
+	Entry[ 2]
+	.................
+	Idle Time Prior to Transition (ITPT): 100 ms
+	Idle Transition Power State   (ITPS): 3
+	.................
+	Entry[ 3]
+	.................
+	Idle Time Prior to Transition (ITPT): 2000 ms
+	Idle Transition Power State   (ITPS): 4
+	.................
+	Entry[ 4]
+	.................
+	Idle Time Prior to Transition (ITPT): 0 ms
+	Idle Transition Power State   (ITPS): 0
+	.................
+	Entry[ 5]
+	.................

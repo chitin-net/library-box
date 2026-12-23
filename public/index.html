@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Library Box</title>
+  <style>
+    /* Trust palette — portal-confidence-mockup.html is the reference.
+       NO GREEN ANYWHERE: a green answer reads as "certified correct", which
+       this system can never honestly claim. Teal = "grounded, you can open
+       the source" (a fact about basis), never a truth claim. */
+    :root { --ink:#1A1D21; --muted:#4A4F57; --line:#E2E5EA; --bg:#F6F7F9; --card:#FFFFFF;
+            --accent:#0E7C86; --warn:#B45309;
+            --grounded:#0E7C86; --grounded-wash:#E4F1F2;
+            --weak:#5F6772;    --weak-wash:#EEF0F3;
+            --advisory:#B45309; --advisory-wash:#FDF3E3; --advisory-line:#E0A040;
+            --contra:#B42318;  --contra-wash:#FBEAE8;
+            --safety:#33415A;  --safety-wash:#EAEEF4;
+            --serif:Georgia,'Times New Roman',serif;
+            --mono:ui-monospace,Menlo,Consolas,monospace; }
+    * { box-sizing: border-box; }
+    body { margin:0; font: 17px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+    header { background:var(--accent); color:#fff; padding:14px 16px; }
+    header h1 { margin:0; font-size:1.15rem; font-weight:650; }
+    header p { margin:4px 0 0; font-size:.85rem; opacity:.85; }
+    main { max-width: 40rem; margin:0 auto; padding:16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:0 0 12px; }
+    h2 { font-size:1.05rem; margin:0 0 8px; }
+    label { display:block; font-size:.9rem; margin:10px 0 4px; }
+    input, select, textarea { width:100%; padding:8px 10px; font: inherit; border:1px solid var(--line); border-radius:6px; }
+    textarea { min-height: 5rem; }
+    button { font: inherit; padding:8px 14px; border:0; border-radius:6px; background:var(--accent); color:#fff; cursor:pointer; }
+    button.secondary { background:#fff; color:var(--accent); border:1px solid var(--accent); }
+    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+    .muted { color:var(--muted); font-size:.9rem; }
+    .warn { color:var(--warn); }
+    .disclaimer { background:#f3ece6; border-left:4px solid var(--warn); padding:8px 10px; font-size:.9rem; }
+    .grid { display:grid; gap:8px; }
+    a.tile { display:block; padding:12px; border:1px solid var(--line); border-radius:8px; background:#fff; text-decoration:none; color:inherit; }
+    a.tile:hover { border-color:var(--accent); }
+    .hidden { display:none !important; }
+    .job { border-top:1px solid var(--line); padding:10px 0; }
+    nav { display:flex; gap:8px; margin:0 0 14px; }
+    nav button { background:transparent; color:var(--accent); border:1px solid var(--line); }
+    #err { color:var(--warn); margin:8px 0; }
+    /* --- basis badge (answer level): states the evidentiary basis only --- */
+    .badge { display:inline-flex; align-items:center; gap:7px; font-size:.78rem; font-weight:600;
+              padding:5px 11px; border-radius:999px; margin:2px 0 10px; }
+    .badge.grounded { color:var(--grounded); background:var(--grounded-wash); }
+    .badge.weak { color:var(--weak); background:var(--weak-wash); }
+    .badge .g { font-size:.85rem; line-height:1; }
+
+    /* --- answer body: archive voice, always full-contrast ink --- */
+    .answer { font-family:var(--serif); font-size:1.02rem; line-height:1.62; color:var(--ink); }
+    .answer p { margin:0 0 12px; }
+    .answer-block { margin:10px 0 4px; }
+    .answer-block .tag { font-size:.68rem; text-transform:uppercase; letter-spacing:.05em;
+              color:var(--muted); font-weight:700; margin-bottom:8px; }
+
+    /* --- sentence support (inline): the signal is added ALONGSIDE the text,
+           never by dimming it. Colour is always paired with glyph + label. --- */
+    .flag-advisory { border-bottom:2px dotted var(--advisory-line); }
+    .flag-contra { border-bottom:2px dotted var(--contra); }
+    .chip { font-family:system-ui, sans-serif; font-size:.72rem; font-weight:600;
+              display:inline-flex; align-items:center; gap:5px; padding:2px 8px;
+              border-radius:6px; margin-left:6px; white-space:nowrap; }
+    .chip.advisory { color:var(--advisory); background:var(--advisory-wash); }
+    .chip.contra { color:var(--contra); background:var(--contra-wash); }
+
+    /* --- dose removal (I11): its own family. Not a confidence level —
+           it was removed on purpose. --- */
+    .dose-inline { font-family:system-ui, sans-serif; font-size:.72rem; font-weight:600;
+              display:inline-flex; align-items:center; gap:5px; padding:2px 8px;
+              border-radius:6px; color:var(--safety); background:var(--safety-wash);
+              border:1px solid #CFD8E6; }
+    .safety { font-size:.9rem; line-height:1.5; display:flex; gap:10px;
+              background:var(--safety-wash); color:var(--safety); border:1px solid #CFD8E6;
+              border-left:4px solid var(--safety); border-radius:8px; padding:11px 13px;
+              margin:6px 0 12px; }
+    .safety .g { font-size:1rem; line-height:1.3; }
+    .caretaker { font-size:.85rem; color:var(--muted); background:#F3F5F8;
+              border-radius:8px; padding:9px 12px; margin-top:6px; }
+    .note { font-size:.78rem; color:var(--muted); margin:6px 0 0; }
+
+    /* --- sources envelope: the tap-through is the real trust mechanism --- */
+    .sources { margin-top:14px; border-top:1px solid var(--line); padding-top:12px; }
+    .sources h3 { font-size:.7rem; text-transform:uppercase; letter-spacing:.06em;
+              color:var(--muted); margin:0 0 10px; }
+    .src { display:flex; gap:10px; padding:8px 0; border-bottom:1px solid #EEF0F3; }
+    .src:last-child { border-bottom:0; }
+    .src .n { font-family:var(--mono); font-size:.8rem; color:var(--grounded); font-weight:700; }
+    .src .body { flex:1 1 auto; min-width:0; }
+    .src .title { font-family:var(--serif); font-size:.95rem; color:var(--ink); }
+    .src .path { font-family:var(--mono); font-size:.72rem; color:var(--muted); margin-top:1px; }
+    .src .open { display:inline-flex; align-items:center; margin-top:5px; font-size:.85rem;
+              font-weight:600; color:var(--grounded); text-decoration:none;
+              padding:6px 0; min-height:32px; }
+    .src .open:focus-visible { outline:2px solid var(--grounded); outline-offset:2px; border-radius:4px; }
+    .excerpt { font-family:var(--serif); font-size:.9rem; color:#333A42;
+              border-left:3px solid var(--line); padding:2px 0 2px 11px; margin-top:6px;
+              white-space:pre-wrap; }
+    .url { font-family:var(--mono); font-size:.72rem; color:var(--weak); margin-top:4px;
+              word-break:break-all; }
+    .url-note { font-family:system-ui, sans-serif; color:var(--weak); }
+    .qline { font-size:.8rem; color:var(--muted); margin:0 0 10px; padding-bottom:10px;
+              border-bottom:1px solid var(--line); }
+    .qline b { color:var(--ink); font-weight:600; }
+    .media-thumb { float:right; width:64px; height:64px; object-fit:cover;
+              border-radius:6px; margin:0 0 6px 10px; background:var(--weak-wash); }
+
+    /* --- media (Task D): stations + browse/play, offline only --- */
+    a.secondary { display:inline-flex; align-items:center; min-height:32px; padding:8px 14px;
+              border-radius:6px; border:1px solid var(--accent); color:var(--accent);
+              text-decoration:none; font-weight:600; }
+    a.secondary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .station-row { display:flex; align-items:center; gap:8px; padding:6px 0;
+              border-bottom:1px solid var(--line); flex-wrap:wrap; }
+    .station-row:last-child { border-bottom:0; }
+    .media-item { border-top:1px solid var(--line); padding:10px 0; }
+    .media-item:first-child { border-top:0; }
+    .media-item-title { font-weight:600; }
+    .media-caveat { display:flex; align-items:center; gap:7px; font-size:.82rem;
+              color:var(--advisory); background:var(--advisory-wash); border-radius:6px;
+              padding:6px 9px; margin:6px 0; }
+    .media-caveat .g { font-size:.95rem; }
+    .media-controls { margin-top:8px; align-items:center; }
+    .media-mount { margin-top:8px; }
+    .media-mount audio, .media-mount video { width:100%; }
+    .cna-banner { display:flex; gap:10px; background:var(--safety-wash); color:var(--safety);
+              border:1px solid #CFD8E6; border-left:4px solid var(--safety); border-radius:8px;
+              padding:11px 13px; margin:0 0 14px; }
+    .cna-banner .g { font-size:1rem; line-height:1.3; }
+    .media-problem { border-top:1px solid var(--line); padding:8px 0; }
+    .mono-block { font-family:var(--mono); font-size:.78rem; background:#F3F5F8;
+              border:1px solid var(--line); border-radius:6px; padding:8px 10px;
+              white-space:pre-wrap; word-break:break-all; user-select:text; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Library Box</h1>
+  <p>Offline archives on this device. No account on the internet.</p>
+</header>
+<main>
+  <nav>
+    <button type="button" id="nav-ask">Ask</button>
+    <button type="button" id="nav-inbox">Inbox</button>
+    <button type="button" id="nav-account">Account</button>
+    <button type="button" id="nav-ops" class="hidden">Ops</button>
+    <button type="button" id="nav-media" class="hidden">Listen</button>
+    <a class="tile" href="/kiwix/" style="padding:8px 12px">Browse books</a>
+  </nav>
+  <div id="err" class="hidden"></div>
+
+  <section id="view-auth" class="card">
+    <h2>Sign in on this device</h2>
+    <p class="muted">A username and password that live only here. Write down the recovery code you get at sign-up — there is no email reset.</p>
+    <div id="auth-enroll">
+      <label>Username <input id="enroll-user" autocomplete="username"></label>
+      <label>Password <input id="enroll-pass" type="password" autocomplete="new-password"></label>
+      <div class="row">
+        <button type="button" id="btn-enroll">Create account</button>
+        <button type="button" class="secondary" id="show-login">I already have one</button>
+      </div>
+    </div>
+    <div id="auth-login" class="hidden">
+      <label>Username <input id="login-user" autocomplete="username"></label>
+      <label>Password <input id="login-pass" type="password" autocomplete="current-password"></label>
+      <div class="row">
+        <button type="button" id="btn-login">Log in</button>
+        <button type="button" class="secondary" id="show-enroll">Create account</button>
+        <button type="button" class="secondary" id="show-recover">Recovery code</button>
+      </div>
+    </div>
+    <div id="auth-recover" class="hidden">
+      <label>Username <input id="rec-user"></label>
+      <label>Recovery code <input id="rec-code"></label>
+      <label>New password <input id="rec-pass" type="password"></label>
+      <div class="row"><button type="button" id="btn-recover">Reset password</button></div>
+    </div>
+    <div id="recovery-once" class="hidden disclaimer">
+      <strong>Write this recovery code down now.</strong> It will not be shown again.
+      <div id="recovery-code" style="font-family:monospace; font-size:1.1rem; margin-top:6px"></div>
+    </div>
+  </section>
+
+  <section id="view-home" class="hidden">
+    <p class="muted">Signed in as <span id="who"></span>.
+      <label style="display:inline">Language
+        <select id="lang-select" style="width:auto"></select>
+      </label>
+      <button type="button" class="secondary" id="btn-logout">Log out</button></p>
+    <div class="card">
+      <h2>What do you need?</h2>
+      <div id="form-list" class="grid"></div>
+    </div>
+  </section>
+
+  <section id="view-form" class="card hidden">
+    <button type="button" class="secondary" id="form-back">Back</button>
+    <h2 id="form-title"></h2>
+    <p class="muted" id="form-blurb"></p>
+    <div id="form-disclaimer" class="disclaimer hidden"></div>
+    <form id="ask-form"></form>
+  </section>
+
+  <section id="view-ops" class="hidden">
+    <div class="card">
+      <h2>Operator</h2>
+      <pre id="ops-json" class="muted" style="white-space:pre-wrap"></pre>
+    </div>
+    <div class="card" id="media-admin-card">
+      <h2>Media</h2>
+      <div id="media-admin"></div>
+      <div class="row"><button type="button" class="secondary" id="btn-media-rescan">Rescan library</button></div>
+    </div>
+  </section>
+
+  <section id="view-inbox" class="hidden">
+    <div class="card">
+      <h2>Your answers</h2>
+      <p class="muted">Only you can read these. They expire after a while.</p>
+      <div id="inbox-list"></div>
+      <div class="row"><button type="button" class="secondary" id="btn-wipe">Delete my inbox</button></div>
+    </div>
+  </section>
+
+  <section id="view-media" class="hidden">
+    <div id="cna-banner-slot"></div>
+    <div class="card" id="media-stations">
+      <h2>Stations</h2>
+      <p class="muted">One tap to tune in. Playback does not check back with the box while you listen.</p>
+      <div id="stations-list"></div>
+      <div id="station-player"></div>
+    </div>
+    <div class="card" id="media-browse">
+      <h2>Browse</h2>
+      <div id="browse-crumbs" class="row"></div>
+      <div id="browse-list"></div>
+    </div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const err = (m) => { const e=$("err"); e.textContent=m||""; e.classList.toggle("hidden", !m); };
+const esc = (s) => String(s==null?"":s)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+let FORMS = [];
+let ME = null;
+let MEDIA = null;
+
+async function api(path, opt={}) {
+  const r = await fetch(path, Object.assign({credentials:"same-origin", headers:{"content-type":"application/json"}}, opt));
+  const text = await r.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : {}; } catch { data = {detail: text}; }
+  if (!r.ok) throw new Error((data && data.detail) || r.statusText);
+  return data;
+}
+
+function show(id) {
+  ["view-auth","view-home","view-form","view-inbox","view-ops","view-media"].forEach(v => $(v).classList.toggle("hidden", v!==id));
+}
+
+async function refreshMe() {
+  try { ME = await api("/api/me"); } catch { ME = null; }
+  $("who").textContent = ME ? ME.username : "";
+  $("nav-ops").classList.toggle("hidden", !(ME && ME.is_operator));
+  return ME;
+}
+
+function renderFormList() {
+  $("form-list").innerHTML = FORMS.map(f =>
+    `<a class="tile" href="#form/${f.domain}/${f.subintent}"><strong>${f.title}</strong><div class="muted">${f.blurb}</div></a>`
+  ).join("");
+}
+
+function renderForm(spec) {
+  $("form-title").textContent = spec.title;
+  $("form-blurb").textContent = spec.blurb;
+  const disc = $("form-disclaimer");
+  if (spec.disclaimer) { disc.textContent = spec.disclaimer; disc.classList.remove("hidden"); }
+  else disc.classList.add("hidden");
+  const bits = spec.fields.map(f => {
+    const req = f.required ? "required" : "";
+    if (f.kind === "select") {
+      const opts = (f.options||[]).map(o => `<option value="${o}">${o}</option>`).join("");
+      return `<label>${f.label}<select name="${f.name}" ${req}><option value=""></option>${opts}</select></label>`;
+    }
+    if (f.kind === "textarea") return `<label>${f.label}<textarea name="${f.name}" ${req}></textarea></label>`;
+    const t = f.kind === "number" ? "number" : "text";
+    return `<label>${f.label}<input name="${f.name}" type="${t}" ${req}></label>`;
+  });
+  if (spec.allow_free_text) bits.push(`<label>Anything else<textarea name="__free_text"></textarea></label>`);
+  // I3: consent control is omitted entirely when show_consent is false.
+  if (spec.show_consent) {
+    bits.push(`<div class="disclaimer" id="consent-box">
+      <p>${spec.consent_copy || ""}</p>
+      <label><input type="checkbox" name="__consent" value="1"> Send for a fuller answer</label>
+      <p class="muted">Leave unchecked to keep this on the device only.</p>
+    </div>`);
+  }
+  bits.push(`<div class="row"><button type="submit">Submit</button></div>`);
+  $("ask-form").innerHTML = bits.join("");
+  $("ask-form").onsubmit = async (ev) => {
+    ev.preventDefault();
+    err("");
+    const fd = new FormData($("ask-form"));
+    const fields = {};
+    spec.fields.forEach(f => { const v = fd.get(f.name); if (v) fields[f.name] = v; });
+    try {
+      const res = await api("/api/intake", {method:"POST", body: JSON.stringify({
+        domain: spec.domain, subintent: spec.subintent, fields,
+        free_text: fd.get("__free_text") || "",
+        consent_egress: spec.show_consent && fd.get("__consent") === "1",
+      })});
+      err("");
+      location.hash = "#inbox";
+      await loadInbox();
+      alert("Queued as " + res.job_id + ". Check Inbox in a moment.");
+    } catch (e) { err(e.message); }
+  };
+  show("view-form");
+}
+
+/* ---------------------------------------------------------------------------
+ * Trust rendering (I11/I12/I13 display). See portal-confidence-mockup.html.
+ *
+ * Rules this code must obey, not preferences:
+ *  - No green, ever. Nothing here marks an answer "correct" or "verified".
+ *    Teal states the BASIS (you can open the source); it is not a truth claim.
+ *  - Asymmetric: neutral is the default. A clean answer carries zero marks.
+ *  - Never dim content to signal doubt: flagged text stays full-contrast ink;
+ *    the signal is the underline + chip beside it.
+ *  - Colour never alone: every state is colour + glyph + text label + shape,
+ *    so it survives greyscale, colour-blindness, and a screen reader.
+ *  - Three separate families, never merged: basis badge (answer level),
+ *    sentence support (inline), dose removal (its own slate notice).
+ *
+ * Security: answer text is model output. It is placed with textContent only —
+ * this file never builds answer markup by string concatenation, so a segment
+ * containing script tags or [1]-shaped markup renders as inert characters.
+ * ------------------------------------------------------------------------- */
+
+const BASIS_BADGES = {
+  grounded:     { glyph: "▣", label: "Grounded in sources on this device", cls: "grounded" },
+  weak_sourced: { glyph: "○", label: "Not from a source on this device · online excerpts below", cls: "weak" },
+  weakest:      { glyph: "○", label: "Not from a source on this device", cls: "weak" },
+};
+// remote_on_local_sources is still the grounded tier; only its wording differs.
+const BASIS_LABEL_BY_MODE = {
+  remote_on_local_sources: "Reviewed against sources on this device",
+};
+
+const SUPPORT_CHIPS = {
+  // `contradicted` is wired from today and stays unlit until the entailment
+  // verifier lands; cosine cannot tell "unsupported" from "contradicted".
+  advisory:     { glyph: "⚠", cls: "advisory", word: "check source" },
+  contradicted: { glyph: "✕", cls: "contra",   word: "conflicts with" },
+};
+
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null && text !== "") n.textContent = String(text);
+  return n;
+};
+
+// On-box links only. A chunk payload can never turn into javascript: or an
+// off-box URL the user cannot reach anyway.
+const onBoxHref = (u) => {
+  const s = String(u == null ? "" : u);
+  return (s.startsWith("/") && !s.startsWith("//")) ? s : null;
+};
+
+const citeText = (cites) =>
+  (cites && cites.length) ? cites.map(n => "[" + n + "]").join("") : "";
+
+function basisBadge(basis, mode) {
+  const spec = BASIS_BADGES[basis] || BASIS_BADGES.weakest;
+  const node = el("div", "badge " + spec.cls);
+  const g = el("span", "g", spec.glyph);
+  g.setAttribute("aria-hidden", "true");        // the text label carries it
+  node.appendChild(g);
+  node.appendChild(el("span", "badge-label", BASIS_LABEL_BY_MODE[mode] || spec.label));
+  return node;
+}
+
+function supportChip(state, cites) {
+  const spec = SUPPORT_CHIPS[state];
+  if (!spec) return null;
+  const chip = el("span", "chip " + spec.cls);
+  chip.setAttribute("role", "note");
+  const g = el("span", "g", spec.glyph);
+  g.setAttribute("aria-hidden", "true");
+  chip.appendChild(g);
+  const words = spec.word + (cites && cites.length ? " " + citeText(cites) : "");
+  chip.appendChild(el("span", "chip-label", words));
+  return chip;
+}
+
+// A withheld dose must stay VISIBLE in the sentence: "Give ___ every six
+// hours" with a silent gap would read as a complete instruction.
+function doseInline() {
+  const s = el("span", "dose-inline");
+  const g = el("span", "g", "◼");
+  g.setAttribute("aria-hidden", "true");
+  s.appendChild(g);
+  s.appendChild(el("span", "dose-inline-label", "amount withheld"));
+  return s;
+}
+
+function answerBody(render) {
+  const body = el("div", "answer");
+  const segments = (render && render.segments) || [];
+  // One chip per sentence, even when a dose redaction split it into fragments:
+  // mark the LAST prose fragment of each flagged sentence.
+  const lastProseOfSent = {};
+  segments.forEach((s, i) => {
+    if (s.type !== "dose_removed" && s.sent != null) lastProseOfSent[s.sent] = i;
+  });
+  let para = null, paraIdx = null;
+  const openPara = (idx) => {
+    if (para && paraIdx === idx) return para;
+    para = el("p");
+    paraIdx = idx;
+    body.appendChild(para);
+    return para;
+  };
+  segments.forEach((seg, i) => {
+    if (seg.type === "dose_removed") {
+      const p = openPara(seg.para == null ? (paraIdx == null ? 0 : paraIdx) : seg.para);
+      p.appendChild(doseInline());
+      p.appendChild(document.createTextNode(" "));
+      return;
+    }
+    const p = openPara(seg.para == null ? 0 : seg.para);
+    const isLastOfSentence = seg.sent == null || lastProseOfSent[seg.sent] === i;
+    const chip = isLastOfSentence ? supportChip(seg.support, seg.cites) : null;
+    const flagged = seg.support === "advisory" || seg.support === "contradicted";
+    if (flagged) {
+      // Flagged: full-contrast ink + underline; the chip carries the meaning.
+      const marked = el("span", seg.support === "contradicted" ? "flag-contra" : "flag-advisory",
+                        seg.text);
+      p.appendChild(marked);
+      if (chip) p.appendChild(chip);
+    } else {
+      p.appendChild(document.createTextNode(seg.text == null ? "" : String(seg.text)));
+    }
+    p.appendChild(document.createTextNode(" "));
+  });
+  return body;
+}
+
+function doseNotice(render) {
+  const dn = render && render.dose_notice;
+  if (!dn) return null;
+  const box = el("div", "safety");
+  const g = el("span", "g", "◼");
+  g.setAttribute("aria-hidden", "true");
+  box.appendChild(g);
+  const txt = el("div");
+  txt.appendChild(el("b", null, "A specific dose was removed for safety."));
+  txt.appendChild(document.createTextNode(
+    dn.ref != null
+      ? " Find it in the table in [" + dn.ref + "] below and match it to the person’s"
+        + " weight with a health worker."
+      : " Read the cited source and confirm with a health worker."));
+  box.appendChild(txt);
+  return box;
+}
+
+function noteLine(text, cls) {
+  return el("div", cls || "caretaker", text);
+}
+
+function sourcesBlock(render) {
+  const sources = (render && render.sources) || [];
+  if (!sources.length) return null;
+  const wrap = el("div", "sources");
+  wrap.appendChild(el("h3", null, "Sources on this device"));
+  sources.forEach(s => {
+    const row = el("div", "src");
+    row.appendChild(el("span", "n", "[" + s.n + "]"));
+    const body = el("div", "body");
+    body.appendChild(el("div", "title", s.article_title || "(untitled)"));
+    if (s.section_path) body.appendChild(el("div", "path", s.section_path));
+    const href = onBoxHref(s.zim_article_url);
+    if (href) {
+      // The tap-through IS the trust mechanism — keep it the loudest control.
+      const a = el("a", "open", "Open on this device →");
+      a.setAttribute("href", href);
+      body.appendChild(a);
+    }
+    row.appendChild(body);
+    wrap.appendChild(row);
+  });
+  return wrap;
+}
+
+function excerptsBlock(render) {
+  const ex = (render && render.excerpts) || [];
+  if (!ex.length) return null;
+  const wrap = el("div", "sources");
+  wrap.appendChild(el("h3", null, "Evidence the online model returned"));
+  ex.forEach(e => {
+    const row = el("div", "src");
+    row.appendChild(el("span", "n", "·"));
+    const body = el("div", "body");
+    if (e.title) body.appendChild(el("div", "title", e.title));
+    body.appendChild(el("div", "excerpt", "“" + String(e.text || "") + "”"));
+    if (e.url) {
+      // Shown so it can be written down; never rendered as a usable link.
+      const u = el("div", "url", e.url);
+      u.appendChild(el("span", "url-note", " — can’t open offline"));
+      body.appendChild(u);
+    }
+    row.appendChild(body);
+    wrap.appendChild(row);
+  });
+  return wrap;
+}
+
+function answerSection(render, tagLabel) {
+  const sec = el("div", "answer-block");
+  if (tagLabel) sec.appendChild(el("div", "tag", tagLabel));
+  sec.appendChild(basisBadge(render.basis, render.grounding_mode));
+  sec.appendChild(answerBody(render));
+  const dose = doseNotice(render);
+  if (dose) sec.appendChild(dose);
+  if (render.crosscheck_flagged) {
+    sec.appendChild(noteLine(
+      "Parts of this online answer could not be matched to the archives on this "
+      + "device. Where they differ, trust the archives and confirm with a health worker."));
+  }
+  if (render.retrieval_quality === "standin") {
+    // A whole-box condition, so it leads: this box searched the archives with
+    // a stand-in model, and a reader cannot otherwise tell this answer apart
+    // from one produced by a fully set-up box.
+    sec.appendChild(noteLine(
+      "Limited search on this device — this box is set up without its full "
+      + "search model, so it may have missed material in the archives that a "
+      + "complete box would have found. What is quoted below is really in the "
+      + "sources; what is missing may not be.",
+      "caretaker standin-note"));
+  }
+  if (render.checked === false) {
+    sec.appendChild(noteLine(
+      "This answer’s sentences were not checked against its sources on this device.",
+      "caretaker checked-note"));
+  }
+  if (render.basis !== "grounded") {
+    sec.appendChild(noteLine(
+      "This is general information, not from the archives on this device. "
+      + "If you can reach a health worker or qualified person, confirm before acting."));
+  }
+  const ex = excerptsBlock(render);
+  if (ex) sec.appendChild(ex);
+  const src = sourcesBlock(render);
+  if (src) sec.appendChild(src);
+  return sec;
+}
+
+function plainAnswer(text) {
+  const sec = el("div", "answer-block");
+  const body = el("div", "answer");
+  const p = el("p", null, text);
+  p.style.whiteSpace = "pre-wrap";
+  body.appendChild(p);
+  sec.appendChild(body);
+  return sec;
+}
+
+function jobNode(j) {
+  const card = el("div", "job");
+  const head = el("div", "qline");
+  head.appendChild(el("b", null, j.policy_key || ""));
+  head.appendChild(document.createTextNode(" · " + (j.state || "")));
+  card.appendChild(head);
+  const ind = j.indicator && j.indicator.label;
+  if (ind) card.appendChild(el("div", "muted", ind));
+
+  const render = j.render || {};
+  const hasLocal = !!render.local, hasRemote = !!render.remote;
+  if (hasLocal && hasRemote) {
+    // I13(e): both answers kept, each with its OWN basis. Never overwritten.
+    card.appendChild(answerSection(render.local, "First answer · from this device"));
+    card.appendChild(answerSection(render.remote, "Updated answer · from the online model"));
+    card.appendChild(noteLine(
+      "Both answers are kept so you can compare them, not replaced.", "note"));
+  } else if (hasRemote) {
+    card.appendChild(answerSection(render.remote, null));
+  } else if (hasLocal) {
+    card.appendChild(answerSection(render.local, null));
+  } else if (j.answer_local || j.answer_remote) {
+    // Refusals and pre-render-model jobs: plain, no trust apparatus to show.
+    card.appendChild(plainAnswer(j.answer_remote || j.answer_local));
+  } else {
+    card.appendChild(el("div", "muted", "waiting…"));
+  }
+  if (j.disclaimer) card.appendChild(el("div", "disclaimer", j.disclaimer));
+  return card;
+}
+
+async function loadInbox() {
+  const data = await api("/api/inbox");
+  const list = $("inbox-list");
+  list.textContent = "";
+  const items = data.items || [];
+  if (!items.length) {
+    list.appendChild(el("p", "muted", "Nothing yet."));
+    return;
+  }
+  items.forEach(j => list.appendChild(jobNode(j)));
+}
+
+/* ---------------------------------------------------------------------------
+ * Media (Task D): stations + browse/play. Consumes librarybox/media_api.py.
+ *
+ * Rules this code must obey:
+ *  - Offline only: no external URLs, no polling loops for "now playing" —
+ *    stations are fetched once on tune-in and again only on an explicit
+ *    resync/ended event.
+ *  - Rejected files never appear here (the API already filters them out);
+ *    this code adds no client-side tier logic beyond flagging `caveats`.
+ *  - A captive-portal sign-in webview plays media badly; isCaptiveBrowser()
+ *    exists to say so instead of leaving a silently broken demo.
+ * ------------------------------------------------------------------------- */
+
+// --- captive-portal (CNA) detection -----------------------------------------
+function isCaptiveBrowser() {
+  let ua = "";
+  try { ua = (typeof navigator !== "undefined" && navigator.userAgent) || ""; }
+  catch (e) { ua = ""; }
+  const iosCNA = ua.indexOf("CaptiveNetworkSupport") !== -1;
+  const androidWebView = /; ?wv\)/.test(ua) || (/Version\/[\d.]+/.test(ua) && /\bwv\b/.test(ua));
+  let storageBlocked = false;
+  try {
+    if (typeof localStorage === "undefined" || localStorage === null) {
+      storageBlocked = true;
+    } else {
+      const k = "__lb_cna_probe__";
+      localStorage.setItem(k, "1");
+      localStorage.removeItem(k);
+    }
+  } catch (e) { storageBlocked = true; }
+  return iosCNA || androidWebView || storageBlocked;
+}
+
+function cnaBanner() {
+  const host = (typeof window !== "undefined" && window.location && window.location.host) || "";
+  const box = el("div", "cna-banner");
+  box.setAttribute("id", "cna-banner");
+  box.id = "cna-banner";
+  const g = el("span", "g", "◼");
+  g.setAttribute("aria-hidden", "true");
+  box.appendChild(g);
+  const txt = el("div");
+  txt.appendChild(el("b", null, "Media plays badly in this sign-in window."));
+  txt.appendChild(document.createTextNode(" Open a normal browser and go to "));
+  txt.appendChild(el("b", null, host));
+  txt.appendChild(document.createTextNode(" to listen or watch."));
+  box.appendChild(txt);
+  return box;
+}
+
+// --- small formatters --------------------------------------------------------
+function fmtDuration(s) {
+  s = Math.max(0, Math.round(Number(s) || 0));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const mm = h ? String(m).padStart(2, "0") : String(m);
+  const ss = String(sec).padStart(2, "0");
+  return h ? (h + ":" + mm + ":" + ss) : (mm + ":" + ss);
+}
+
+function fmtBytes(n) {
+  if (n == null) return "unknown";
+  return (n / (1024 * 1024 * 1024)).toFixed(1) + " GB";
+}
+
+function trackLabel(relPath) {
+  if (!relPath) return "";
+  const parts = String(relPath).split("/");
+  return parts[parts.length - 1];
+}
+
+function stationConfig(name) {
+  return ((MEDIA && MEDIA.stations) || []).find(s => s.name === name);
+}
+
+// --- stations ----------------------------------------------------------------
+let STATION_AUDIO = null;
+let STATION_STATE = null; // { name, now }
+
+function renderStationsList() {
+  const wrap = $("stations-list");
+  wrap.textContent = "";
+  const stations = (MEDIA && MEDIA.stations) || [];
+  if (!stations.length) {
+    wrap.appendChild(el("p", "muted", "No stations configured."));
+    return;
+  }
+  stations.forEach(st => {
+    const row = el("div", "station-row");
+    const btn = el("button", null, st.name);
+    btn.type = "button";
+    btn.onclick = () => tuneStation(st.name);
+    row.appendChild(btn);
+    row.appendChild(el("span", "muted",
+      st.mode + " · " + (st.track_count || 0) + " tracks"));
+    wrap.appendChild(row);
+  });
+}
+
+async function tuneStation(name) {
+  err("");
+  try {
+    const now = await api("/api/media/stations/" + encodeURIComponent(name) + "/now");
+    if (STATION_AUDIO) { STATION_AUDIO.pause(); STATION_AUDIO.removeEventListener("ended", onStationEnded); }
+    STATION_STATE = { name, now };
+    mountStationPlayer();
+  } catch (e) { err(e.message); }
+}
+
+function mountStationPlayer() {
+  const wrap = $("station-player");
+  wrap.textContent = "";
+  if (!STATION_STATE) return;
+  const { name, now } = STATION_STATE;
+  const cfg = stationConfig(name);
+
+  const audio = document.createElement("audio");
+  audio.controls = true;
+  audio.src = now.src;
+  audio.addEventListener("loadedmetadata", () => {
+    try { audio.currentTime = now.offset_s || 0; } catch (e) { /* not seekable yet */ }
+  });
+  audio.addEventListener("ended", onStationEnded);
+  STATION_AUDIO = audio;
+  wrap.appendChild(audio);
+
+  const info = el("div", "muted",
+    name + " · " + trackLabel(now.track) + (cfg ? " · " + cfg.mode : ""));
+  info.id = "station-info";
+  wrap.appendChild(info);
+
+  const row = el("div", "row");
+  const pauseBtn = el("button", "secondary", "Pause");
+  pauseBtn.type = "button";
+  pauseBtn.onclick = () => {
+    if (audio.paused) { audio.play().catch(() => {}); pauseBtn.textContent = "Pause"; }
+    else { audio.pause(); pauseBtn.textContent = "Resume"; }
+  };
+  row.appendChild(pauseBtn);
+
+  const resyncBtn = el("button", "secondary", "Resync to live");
+  resyncBtn.type = "button";
+  resyncBtn.onclick = () => resyncStation();
+  row.appendChild(resyncBtn);
+
+  if (MEDIA && MEDIA.allow_download) {
+    const dl = el("a", "secondary", "Download this track");
+    dl.setAttribute("href", now.src);
+    dl.setAttribute("download", "");
+    row.appendChild(dl);
+  }
+  wrap.appendChild(row);
+
+  audio.play().catch(() => {});
+}
+
+async function resyncStation() {
+  // A listener who paused to talk to someone needs to catch back up to live.
+  if (!STATION_STATE) return;
+  const name = STATION_STATE.name;
+  try {
+    const now = await api("/api/media/stations/" + encodeURIComponent(name) + "/now");
+    STATION_STATE = { name, now };
+    if (STATION_AUDIO) {
+      if (STATION_AUDIO.src !== now.src) STATION_AUDIO.src = now.src;
+      try { STATION_AUDIO.currentTime = now.offset_s || 0; } catch (e) { /* ignore */ }
+      STATION_AUDIO.play().catch(() => {});
+    }
+    const info = $("station-info");
+    const cfg = stationConfig(name);
+    if (info) info.textContent = name + " · " + trackLabel(now.track) + (cfg ? " · " + cfg.mode : "");
+  } catch (e) { err(e.message); }
+}
+
+function onStationEnded() {
+  if (!STATION_STATE) return;
+  const { name, now } = STATION_STATE;
+  if (now.next_src && STATION_AUDIO) {
+    STATION_AUDIO.src = now.next_src;
+    STATION_AUDIO.play().catch(() => {});
+  }
+  resyncStation(); // re-fetch now: resyncs offset and picks up the following track
+}
+
+// --- browse & play -------------------------------------------------------------
+let BROWSE_FOLDER = "";
+
+async function loadMediaLibrary(folder) {
+  err("");
+  try {
+    const data = await api("/api/media/library?folder=" + encodeURIComponent(folder || ""));
+    BROWSE_FOLDER = data.folder || "";
+    renderBrowse(data);
+  } catch (e) { err(e.message); }
+}
+
+function renderBrowse(data) {
+  const crumbs = $("browse-crumbs");
+  crumbs.textContent = "";
+  if (data.folder) {
+    const up = el("button", "secondary", "← Back");
+    up.type = "button";
+    const parent = data.folder.split("/").slice(0, -1).join("/");
+    up.onclick = () => loadMediaLibrary(parent);
+    crumbs.appendChild(up);
+    crumbs.appendChild(el("span", "muted", data.folder));
+  } else {
+    crumbs.appendChild(el("span", "muted", "Top level"));
+  }
+
+  const list = $("browse-list");
+  list.textContent = "";
+  (data.folders || []).forEach(name => {
+    const row = el("button", "secondary", "📁 " + name);
+    row.type = "button";
+    row.style.display = "block";
+    row.style.width = "100%";
+    row.style.textAlign = "left";
+    row.style.margin = "4px 0";
+    row.onclick = () => loadMediaLibrary((data.folder ? data.folder + "/" : "") + name);
+    list.appendChild(row);
+  });
+  (data.items || []).forEach(item => list.appendChild(mediaItemNode(item)));
+  if (!(data.folders || []).length && !(data.items || []).length) {
+    list.appendChild(el("p", "muted", "Nothing here."));
+  }
+}
+
+function mediaItemNode(item) {
+  const card = el("div", "media-item");
+  if (item.thumb) {
+    // Cover art extracted once at index time by stream copy (M3 permits it);
+    // served from the cache dir, same-origin, relative path.
+    const img = el("img", "media-thumb");
+    img.setAttribute("src", "/api/media/thumb/" + item.thumb);
+    img.setAttribute("alt", "");
+    img.setAttribute("loading", "lazy");
+    card.appendChild(img);
+  }
+  const head = el("div", "media-item-title");
+  head.appendChild(el("b", null, item.title || item.rel_path));
+  if (item.artist || item.album) {
+    head.appendChild(el("span", "muted", " — " + [item.artist, item.album].filter(Boolean).join(", ")));
+  }
+  card.appendChild(head);
+
+  const bits = [];
+  if (item.duration_s) bits.push(fmtDuration(item.duration_s));
+  bits.push(item.kind);
+  card.appendChild(el("div", "muted", bits.join(" · ")));
+
+  if (item.tier === "caveats" && item.caveats && item.caveats.length) {
+    const flag = el("div", "media-caveat");
+    const g = el("span", "g", "⚠");
+    g.setAttribute("aria-hidden", "true");
+    flag.appendChild(g);
+    flag.appendChild(el("span", null, "May not play — " + item.caveats.join("; ")));
+    card.appendChild(flag);
+  }
+
+  const mount = el("div", "media-mount");
+
+  // Play and Download are peers: same row, same visual weight.
+  const controls = el("div", "row media-controls");
+  const playBtn = el("button", null, item.kind === "video" ? "Play video" : "Play");
+  playBtn.type = "button";
+  playBtn.onclick = () => playMediaItem(item, mount);
+  controls.appendChild(playBtn);
+
+  if (item.download) {
+    const dl = el("a", "secondary", "Download");
+    dl.setAttribute("href", item.src);
+    dl.setAttribute("download", "");
+    controls.appendChild(dl);
+  }
+  card.appendChild(controls);
+  card.appendChild(mount);
+  return card;
+}
+
+async function playMediaItem(item, mount) {
+  err("");
+  if (item.kind === "video") { await playVideoItem(item, mount); return; }
+  mount.textContent = "";
+  const audio = document.createElement("audio");
+  audio.controls = true;
+  audio.src = item.src;
+  mount.appendChild(audio);
+  audio.play().catch(() => {});
+}
+
+// --- video concurrency slots ----------------------------------------------------
+let VIDEO_SLOT = null; // { token, heartbeatId }
+
+async function releaseVideoSlot() {
+  if (!VIDEO_SLOT) return;
+  const { token, heartbeatId } = VIDEO_SLOT;
+  clearInterval(heartbeatId);
+  VIDEO_SLOT = null;
+  try {
+    await fetch("/api/media/video/slot/" + encodeURIComponent(token), {
+      method: "DELETE", credentials: "same-origin",
+    });
+  } catch (e) { /* best effort — a lost client's slot also expires server-side */ }
+}
+
+async function playVideoItem(item, mount) {
+  await releaseVideoSlot(); // one video slot at a time from this tab
+
+  let res, data;
+  try {
+    res = await fetch("/api/media/video/slot?rel_path=" + encodeURIComponent(item.rel_path), {
+      method: "POST", credentials: "same-origin",
+    });
+    const text = await res.text();
+    data = text ? JSON.parse(text) : {};
+  } catch (e) { err(e.message); return; }
+
+  if (!res.ok || data.ok === false) {
+    // 503: a human sentence, not a broken player, plus the download escape hatch.
+    mount.textContent = "";
+    const notice = el("div", "safety");
+    const g = el("span", "g", "◼");
+    g.setAttribute("aria-hidden", "true");
+    notice.appendChild(g);
+    const txt = el("div");
+    txt.appendChild(el("div", null, data.message || "Video is busy right now."));
+    if (data.capacity != null) {
+      txt.appendChild(el("div", "muted",
+        (data.in_use != null ? data.in_use : "?") + " / " + data.capacity + " in use"));
+    }
+    notice.appendChild(txt);
+    mount.appendChild(notice);
+    if (item.download) {
+      const dl = el("a", "secondary", "Download instead");
+      dl.setAttribute("href", item.src);
+      dl.setAttribute("download", "");
+      mount.appendChild(dl);
+    }
+    return;
+  }
+
+  const token = data.token;
+  mount.textContent = "";
+  const video = document.createElement("video");
+  video.controls = true;
+  video.setAttribute("playsinline", "");
+  video.src = item.src;
+  mount.appendChild(video);
+
+  const heartbeatId = setInterval(() => {
+    fetch("/api/media/video/slot/" + encodeURIComponent(token) + "/heartbeat",
+      { method: "POST", credentials: "same-origin" }).catch(() => {});
+  }, 30000);
+  VIDEO_SLOT = { token, heartbeatId };
+
+  video.addEventListener("ended", releaseVideoSlot);
+  video.addEventListener("pause", releaseVideoSlot);
+  video.play().catch(() => {});
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => { releaseVideoSlot(); });
+}
+
+// --- media view + operator admin -------------------------------------------------
+function renderMediaView() {
+  const slot = $("cna-banner-slot");
+  slot.textContent = "";
+  if (isCaptiveBrowser()) slot.appendChild(cnaBanner());
+  renderStationsList();
+  loadMediaLibrary("");
+}
+
+async function loadMediaConfig() {
+  try { MEDIA = await api("/api/media/config"); }
+  catch (e) { MEDIA = { enabled: false }; }
+  $("nav-media").classList.toggle("hidden", !(MEDIA && MEDIA.enabled));
+}
+
+async function loadMediaAdmin() {
+  const wrap = $("media-admin");
+  wrap.textContent = "";
+  let data;
+  try { data = await api("/api/media/admin"); }
+  catch (e) { wrap.appendChild(el("p", "muted", "Media admin unavailable: " + e.message)); return; }
+
+  wrap.appendChild(el("p", null,
+    "State: " + (data.enabled ? "enabled" : "disabled")
+    + " · profile " + (data.profile || "—")
+    + " · defaults " + (data.defaults_status || "—")));
+
+  const counts = data.counts || {};
+  wrap.appendChild(el("p", null,
+    "Direct play " + (counts.direct_play || 0)
+    + " · Caveats " + (counts.caveats || 0)
+    + " · Rejected " + (counts.rejected || 0)));
+
+  if (data.slots) {
+    wrap.appendChild(el("p", null,
+      "Video slots: " + data.slots.in_use + " / " + data.slots.capacity + " in use"));
+  }
+  if (data.storage) {
+    wrap.appendChild(el("p", null,
+      "Free storage: " + fmtBytes(data.storage.available_bytes) + " of " + fmtBytes(data.storage.total_bytes)));
+  }
+  if (data.error) wrap.appendChild(el("p", "warn", "Media error: " + data.error));
+
+  const problems = data.problems || [];
+  if (problems.length) {
+    wrap.appendChild(el("h3", null, "Problem files (never offered for playback)"));
+    problems.forEach(p => {
+      const row = el("div", "media-problem");
+      row.appendChild(el("div", null, p.rel_path + " (" + p.tier + ")"));
+      if (p.reasons && p.reasons.length) row.appendChild(el("div", "muted", p.reasons.join("; ")));
+      if (p.remediation) {
+        row.appendChild(el("p", "note", "Run this on your own computer — never on the box:"));
+        const pre = document.createElement("pre");
+        pre.className = "mono-block";
+        pre.textContent = p.remediation;
+        row.appendChild(pre);
+      }
+      wrap.appendChild(row);
+    });
+  } else {
+    wrap.appendChild(el("p", "muted", "No problem files."));
+  }
+}
+
+// Test hook: the DOM tests drive these directly against render-model fixtures.
+if (typeof window !== "undefined") {
+  window.LB_RENDER = { jobNode, answerSection, answerBody, basisBadge, supportChip,
+                       sourcesBlock, excerptsBlock, doseNotice, onBoxHref,
+                       isCaptiveBrowser, cnaBanner, mediaItemNode, fmtDuration };
+}
+
+async function boot() {
+  err("");
+  try {
+    const data = await api("/api/forms");
+    FORMS = data.forms || [];
+    FORMS.forEach(f => { f.consent_copy = data.consent_copy; });
+  } catch (e) { err(e.message); return; }
+  renderFormList();
+  await refreshMe();
+  await fillLangs();
+  await loadMediaConfig();
+  route();
+}
+
+function route() {
+  const h = location.hash || "#ask";
+  if (h !== "#media") releaseVideoSlot(); // leaving the media view frees any held slot
+  if (!ME && !h.startsWith("#recover")) { show("view-auth"); return; }
+  if (h === "#inbox") { show("view-inbox"); loadInbox().catch(e => err(e.message)); return; }
+  if (h === "#media") { show("view-media"); renderMediaView(); return; }
+  if (h.startsWith("#form/")) {
+    const [, , domain, sub] = h.split("/");
+    const spec = FORMS.find(f => f.domain===domain && f.subintent===sub);
+    if (spec) { renderForm(spec); return; }
+  }
+  show("view-home");
+}
+
+$("nav-ask").onclick = () => { location.hash = "#ask"; route(); };
+$("nav-inbox").onclick = () => { location.hash = "#inbox"; route(); };
+$("nav-account").onclick = () => { show("view-auth"); };
+$("nav-media").onclick = () => { location.hash = "#media"; route(); };
+$("nav-ops").onclick = async () => {
+  show("view-ops");
+  try { $("ops-json").textContent = JSON.stringify(await api("/api/ops"), null, 2); }
+  catch (e) { err(e.message); }
+  loadMediaAdmin();
+};
+$("btn-media-rescan").onclick = async () => {
+  err("");
+  try {
+    await api("/api/media/admin/rescan", { method: "POST", body: "{}" });
+    await loadMediaAdmin();
+  } catch (e) { err(e.message); }
+};
+$("form-back").onclick = () => { location.hash = "#ask"; route(); };
+$("show-login").onclick = () => { $("auth-enroll").classList.add("hidden"); $("auth-login").classList.remove("hidden"); $("auth-recover").classList.add("hidden"); };
+$("show-enroll").onclick = () => { $("auth-enroll").classList.remove("hidden"); $("auth-login").classList.add("hidden"); $("auth-recover").classList.add("hidden"); };
+$("show-recover").onclick = () => { $("auth-recover").classList.remove("hidden"); $("auth-login").classList.add("hidden"); };
+$("btn-enroll").onclick = async () => {
+  err("");
+  try {
+    const d = await api("/api/auth/enroll", {method:"POST", body: JSON.stringify({
+      username: $("enroll-user").value, password: $("enroll-pass").value})});
+    $("recovery-code").textContent = d.recovery_code;
+    $("recovery-once").classList.remove("hidden");
+    await refreshMe(); route();
+  } catch (e) { err(e.message); }
+};
+$("btn-login").onclick = async () => {
+  err("");
+  try {
+    await api("/api/auth/login", {method:"POST", body: JSON.stringify({
+      username: $("login-user").value, password: $("login-pass").value})});
+    await refreshMe(); route();
+  } catch (e) { err(e.message); }
+};
+$("btn-recover").onclick = async () => {
+  err("");
+  try {
+    await api("/api/auth/recover", {method:"POST", body: JSON.stringify({
+      username: $("rec-user").value, recovery_code: $("rec-code").value, new_password: $("rec-pass").value})});
+    await refreshMe(); route();
+  } catch (e) { err(e.message); }
+};
+$("btn-logout").onclick = async () => { await api("/api/auth/logout", {method:"POST", body:"{}"}); ME=null; show("view-auth"); };
+async function fillLangs() {
+  const sel = $("lang-select");
+  if (!sel.options.length) {
+    try {
+      const data = await api("/api/languages");
+      (data.languages||[]).forEach(l => {
+        const o = document.createElement("option");
+        o.value = l.code; o.textContent = l.name;
+        sel.appendChild(o);
+      });
+    } catch (e) { /* ignore */ }
+  }
+  if (ME) sel.value = ME.language || "en";
+}
+$("lang-select").onchange = async () => {
+  try {
+    await api("/api/me/language", {method:"PUT", body: JSON.stringify({language: $("lang-select").value})});
+    ME = await api("/api/me");
+  } catch (e) { err(e.message); }
+};
+$("btn-wipe").onclick = async () => {
+  if (!confirm("Delete every answer in your inbox on this device?")) return;
+  await api("/api/inbox", {method:"DELETE"});
+  loadInbox();
+};
+window.addEventListener("hashchange", route);
+boot();
+</script>
+</body>
+</html>

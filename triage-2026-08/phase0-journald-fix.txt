@@ -1,0 +1,32 @@
+=== vendor drop-in that was winning ===
+[Journal]
+Storage=volatile
+=== renaming ours to sort AFTER 40- ===
+# the /etc/systemd/journald.conf.d/ directory. The latter is generally
+# /usr/lib/systemd/journald.conf.d/40-rpi-volatile-storage.conf
+Storage=volatile
+# /etc/systemd/journald.conf.d/99-librarybox-persistent.conf
+Storage=persistent
+# /usr/lib/systemd/journald.conf.d/syslog.conf
+=== restart + verify ===
+File path: /run/log/journal/00000000000000000000000000000000/system.journal
+-- /var/log/journal:
+total 8
+drwxr-sr-x+ 2 root systemd-journal 4096 Aug 22 02:14 .
+drwxr-xr-x  7 root root            4096 Aug 16 00:54 ..
+-- journald says:
+Aug 22 02:15:17 librarybox systemd-journald[1109]: Collecting audit messages is disabled.
+Aug 22 02:15:17 librarybox systemd-journald[1109]: Journal started
+Aug 22 02:15:17 librarybox systemd-journald[1109]: Runtime Journal (/run/log/journal/00000000000000000000000000000000) is 8M, max 161.1M, 153.1M free.
+=== journal file paths after flush ===
+File path: /var/log/journal/00000000000000000000000000000000/system.journal
+File path: /var/log/journal/00000000000000000000000000000000/user-1000.journal
+=== /var/log/journal tree ===
+/var/log/journal
+/var/log/journal/00000000000000000000000000000000
+/var/log/journal/00000000000000000000000000000000/system.journal
+/var/log/journal/00000000000000000000000000000000/user-1000.journal
+=== write a marker and confirm it lands persistently ===
+Aug 22 02:15:34 librarybox librarybox-triage[1144]: I14/P14 persistence marker 2026-08-22T02:15:34+01:00
+=== du ===
+17M	/var/log/journal

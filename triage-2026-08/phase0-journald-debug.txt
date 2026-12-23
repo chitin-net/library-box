@@ -1,0 +1,53 @@
+=== journald unit status ===
+● systemd-journald.service - Journal Service
+     Loaded: loaded (/usr/lib/systemd/system/systemd-journald.service; static)
+     Active: active (running) since Sat 2026-08-22 02:14:35 BST; 19s ago
+ Invocation: 3a3b4697f6a143aaba011bced25f7eed
+TriggeredBy: ● systemd-journald.socket
+             ● systemd-journald-dev-log.socket
+             ○ systemd-journald-audit.socket
+       Docs: man:systemd-journald.service(8)
+             man:journald.conf(5)
+   Main PID: 1043 (systemd-journal)
+     Status: "Processing requests..."
+      Tasks: 1 (limit: 9621)
+   FD Store: 13 (limit: 4224)
+        CPU: 32ms
+     CGroup: /system.slice/systemd-journald.service
+             └─1043 /usr/lib/systemd/systemd-journald
+
+Aug 22 02:14:35 librarybox systemd-journald[1043]: Collecting audit messages is disabled.
+Aug 22 02:14:35 librarybox systemd-journald[1043]: Journal started
+Aug 22 02:14:35 librarybox systemd-journald[1043]: Runtime Journal (/run/log/journal/00000000000000000000000000000000) is 8M, max 161.1M, 153.1M free.
+=== journald's own recent messages ===
+Aug 22 02:00:21 librarybox systemd-journald[307]: Collecting audit messages is disabled.
+Aug 22 02:00:21 librarybox systemd-journald[307]: Journal started
+Aug 22 02:00:21 librarybox systemd-journald[307]: Runtime Journal (/run/log/journal/00000000000000000000000000000000) is 8M, max 161.1M, 153.1M free.
+Aug 22 02:00:21 librarybox systemd-journald[307]: Runtime Journal (/run/log/journal/00000000000000000000000000000000) is 8M, max 161.1M, 153.1M free.
+Aug 22 02:00:21 librarybox systemd-journald[307]: Received client request to flush runtime journal.
+Aug 22 02:14:35 librarybox systemd-journald[307]: Journal stopped
+Aug 22 02:14:35 librarybox systemd-journald[1043]: Collecting audit messages is disabled.
+Aug 22 02:14:35 librarybox systemd-journald[1043]: Journal started
+Aug 22 02:14:35 librarybox systemd-journald[1043]: Runtime Journal (/run/log/journal/00000000000000000000000000000000) is 8M, max 161.1M, 153.1M free.
+=== ALL journal file paths --header ===
+File path: /run/log/journal/00000000000000000000000000000000/system.journal
+=== can root actually write there? (explicit test) ===
+  WRITE OK
+-rw-r--r--+ 1 root systemd-journal 0 Aug 22 02:14 /var/log/journal/.writetest
+=== machine-id ===
+00000000000000000000000000000000
+=== is /var/log/journal on the ext4 root or something else? ===
+/dev/nvme0n1p2 / ext4
+=== getfacl ===
+bash: line 11: getfacl: command not found
+=== effective config journald sees ===
+# the /etc/systemd/journald.conf.d/ directory. The latter is generally
+[Journal]
+# /etc/systemd/journald.conf.d/10-librarybox-persistent.conf
+[Journal]
+Storage=persistent
+# /usr/lib/systemd/journald.conf.d/40-rpi-volatile-storage.conf
+[Journal]
+Storage=volatile
+# /usr/lib/systemd/journald.conf.d/syslog.conf
+[Journal]

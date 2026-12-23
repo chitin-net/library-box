@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Library Box — too many people watching</title>
+  <style>
+    /* Offline only: system fonts, no external assets of any kind. */
+    :root { --ink:#1A1D21; --muted:#4A4F57; --line:#E2E5EA; --bg:#F6F7F9;
+            --card:#FFFFFF; --accent:#0E7C86; --safety:#33415A; --safety-wash:#EAEEF4; }
+    body { margin:0; background:var(--bg); color:var(--ink);
+           font:17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width:34rem; margin:0 auto; padding:24px 16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px;
+            padding:18px; }
+    h1 { font-size:1.15rem; margin:0 0 10px; }
+    .note { background:var(--safety-wash); color:var(--safety); border-radius:8px;
+            border-left:4px solid var(--safety); padding:11px 13px; margin:14px 0; }
+    a.btn { display:inline-block; margin-top:6px; padding:10px 14px; min-height:32px;
+            background:var(--accent); color:#fff; border-radius:6px;
+            text-decoration:none; font-weight:600; }
+    a.btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    p.muted { color:var(--muted); font-size:.9rem; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1>Too many people are watching video right now</h1>
+    <p>The box can only send a few videos at once. Nothing is broken — try again
+      in a few minutes.</p>
+    <div class="note">
+      <strong>Better: download it instead.</strong> A download takes one turn on
+      the network, then it plays from your own device — no network at all. It is
+      also the kindest option for everyone else on the box.
+    </div>
+    <p class="muted">Asking questions, reading the library, and listening to audio
+      are unaffected. Those always come first.</p>
+    <a class="btn" href="/">Back to Library Box</a>
+  </div>
+</main>
+</body>
+</html>

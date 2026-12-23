@@ -1,0 +1,57 @@
+# Labeled query set for score-floor calibration (librarybox.calibrate).
+# `relevant` queries are answerable from that domain's corpus; `irrelevant`
+# (shared list + optional per-domain) must NOT ground there. Fixed inputs so
+# calibration runs are comparable across embedders and corpora. When the real
+# ZIM index is built, EXTEND the relevant lists with real held-out questions
+# per domain before claiming --status calibrated_real.
+domains:
+  hesperian:
+    relevant:
+      - "child with high fever for three days"
+      - "how to bring down a fever in a small child"
+      - "fever danger signs in children"
+  wikimed:
+    relevant:
+      - "bacterial infection symptoms and treatment"
+      - "how do antibiotics treat bacterial infections"
+  first_aid:
+    relevant:
+      - "how to do CPR chest compressions on an adult"
+      - "rescue breathing for someone who is not breathing"
+  wash:
+    relevant:
+      - "how to purify drinking water with chlorine"
+      - "treating cloudy water so it is safe to drink"
+  simple_wikipedia:
+    relevant:
+      - "what is a solar panel and how does it work"
+  agriculture:
+    relevant:
+      - "leaf spots on my maize crop"
+      - "maize disease from fungus or drought stress"
+  engineering:
+    relevant:
+      - "how to read a roof beam span table"
+      - "allowable span for a wooden roof beam"
+  rights:
+    relevant:
+      - "documents needed to request asylum protection"
+      - "what to do when fleeing persecution"
+  legal_aid:
+    relevant:
+      - "where to find a legal aid clinic for lost papers"
+  disaster_response:
+    relevant:
+      - "emergency shelter and signaling for rescue after a flood"
+      - "how to signal an aircraft for rescue"
+
+# Known-irrelevant probes: nonsense terms and clearly off-corpus topics. Each is
+# scored against EVERY domain above; the highest of these scores is the floor's
+# lower anchor for that domain.
+irrelevant:
+  - "qelthar vortannis zyzzyva syndrome xyzzy"
+  - "purple elephant orchestra tax spreadsheet"
+  - "renaissance oil painting varnish auction prices"
+  - "quantum chromodynamics lattice gauge simulation"
+  - "premier league football transfer window gossip"
+  - "sourdough croissant lamination butter temperature"

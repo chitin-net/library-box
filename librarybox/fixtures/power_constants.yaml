@@ -1,0 +1,16 @@
+# A6: PLACEHOLDER until a human runs librarybox/measure.py / §A4 on the real kit.
+# status must be "placeholder" or "measured". Profiler UI shows this.
+status: placeholder
+platform: pi5
+version: 1
+date: "unmeasured"
+hardware_revision: "unknown"
+firmware: "unknown"
+# Watts / seconds — invented placeholders, not field data.
+compute_w: 6.0
+dish_active_w: 25.0
+dish_standby_w: 2.0
+dish_wake_s: 180
+avg_call_s: 30
+solar_derating: 0.7
+usable_battery_fraction: 0.8

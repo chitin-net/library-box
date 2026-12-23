@@ -1,0 +1,21 @@
+=== VERIFY no password leaked into any file ===
+  clean - no credential in any file
+=== cron.d contents ===
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+*/5 * * * * root /usr/local/bin/librarybox-soak-heartbeat.sh
+17 *   * * * root /usr/local/bin/librarybox-soak-sweep.sh
+=== prime both ===
+-- heartbeat:
+2026-08-22T02:25:16+01:00 uptime=111.34
+-- sweep (tail):
+[    2.543179] systemd[1]: modprobe@nvme_fabrics.service: Deactivated successfully.
+[    2.543804] systemd[1]: Finished modprobe@nvme_fabrics.service - Load Kernel Module nvme_fabrics.
+[   36.363161] nvme nvme0: using unchecked data buffer
+-- ext4 errors_count: 0
+-- apst ceiling: 20000
+critical_warning			: 0
+temperature				: 39 °C (312 K)
+unsafe_shutdowns			: 10
+media_errors				: 0
+num_err_log_entries			: 0

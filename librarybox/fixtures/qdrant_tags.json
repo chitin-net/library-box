@@ -1,0 +1,15 @@
+{
+  "description": "P0 fixture standing in for distinct `domain` payload tags in Qdrant. Replace with a live collection scan in P1.",
+  "tags": [
+    "simple_wikipedia",
+    "hesperian",
+    "wikimed",
+    "first_aid",
+    "wash",
+    "agriculture",
+    "engineering",
+    "rights",
+    "legal_aid",
+    "disaster_response"
+  ]
+}
